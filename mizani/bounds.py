@@ -396,7 +396,9 @@ def censor(
         outside = (x < range[0]) | (x > range[1])
     bool_idx = finite & outside
     if bool_idx.any():
-        if res.dtype == int:
+        if res.dtype == int or (
+            isinstance(res, np.ndarray) and res.dtype.kind == "u"
+        ):
             res = res.astype(float)
         res[bool_idx] = null  # pyright: ignore[reportCallIssue,reportArgumentType]
     return res

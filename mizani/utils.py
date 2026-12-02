@@ -346,6 +346,7 @@ def get_null_value(x: Any) -> NullType:
     numeric_types: Sequence[type] = (
         np.int32,
         np.int64,
+        np.unsignedinteger,
         np.float64,
         int,
         float,

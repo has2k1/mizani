@@ -1284,14 +1284,13 @@ class label_bytes:
         _all_symbols = self._all_symbols
         symbol = self.symbol
         if symbol == "auto":
-            # Pick the symbol from the size of the value, so negative
-            # values get the same symbol as positive ones. Values past the
-            # largest symbol keep that symbol, and missing values get "B".
+            # Take the magnitude as a float to avoid overflow at the
+            # minimum value of a signed NumPy integer.
             largest = len(_all_symbols) - 1
             power = [
                 0
                 if math.isnan(val)
-                else min(bisect_right(self._powers, abs(val)), largest)
+                else min(bisect_right(self._powers, math.fabs(val)), largest)
                 for val in x
             ]
             symbols = [_all_symbols[p] for p in power]

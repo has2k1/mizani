@@ -145,7 +145,7 @@ def rescale_mid(
     )
 
     if zero_range(__from) or zero_range(to):  # type: ignore
-        out = np.repeat(np.mean(to), len(x))
+        out = np.where(np.isnan(x), np.nan, np.mean(to))
     else:
         extent = 2 * np.max(np.abs(__from - mid))
         out = (np.asarray(x) - mid) / extent * np.diff(to) + np.mean(to)
@@ -225,8 +225,8 @@ def rescale_max(
 
     if np.any(x < 0):
         out = rescale(x, (0, to[1]), _from)
-    elif np.all(x == 0) and _from[1] == 0:
-        out = np.repeat(to[1], len(x))
+    elif _from[1] == 0 and np.all((x == 0) | np.isnan(x)):
+        out = np.where(np.isnan(x), np.nan, to[1])
     else:
         out = x / _from[1] * to[1]
 

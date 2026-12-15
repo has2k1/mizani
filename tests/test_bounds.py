@@ -276,6 +276,8 @@ def test_rescale_max():
     # A zero maximum cannot scale the values, so all-zero input maps to
     # the top of the output range
     npt.assert_array_equal(rescale_max(np.array([0, 0, 0])), [1, 1, 1])
+    with np.errstate(invalid="raise"):
+        npt.assert_array_equal(rescale_max([0, np.nan, 0]), [1, np.nan, 1])
 
 
 def test_rescale_mid():
@@ -295,6 +297,7 @@ def test_rescale_mid():
 
     # branches #
     npt.assert_allclose(rescale_mid([2], _from=(2, 2), to=(2, 2), mid=2), [2])
+    npt.assert_array_equal(rescale_mid([1, np.nan, 1]), [0.5, np.nan, 0.5])
 
 
 def test_squish_infinite():

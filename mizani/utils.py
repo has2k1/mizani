@@ -178,31 +178,23 @@ def precision(x: FloatArrayLike | float) -> float:
 
     Examples
     --------
-    ```{python}
-    from mizani.utils import precision
-
-    precision([0.08, 0.09])
-    ```
+    >>> from mizani.utils import precision
+    >>> precision([0.08, 0.09])
+    0.01
 
     Maximum precision is 1
 
-    ```{python}
-    precision([9, 8])
-    ```
-
-    ```{python}
-    precision([16, 78])
-    ```
+    >>> precision([9, 8])
+    1
+    >>> precision([16, 78])
+    1
 
     A single values have a precision of 1
 
-    ```{python}
-    precision(0.08)
-    ```
-
-    ```{python}
-    precision([325])
-    ```
+    >>> precision(0.08)
+    1
+    >>> precision([325])
+    1
     """
 
     x = np.asarray(x)

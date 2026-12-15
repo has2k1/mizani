@@ -66,20 +66,14 @@ def rescale(
 
     Examples
     --------
-    ```{python}
-    from mizani.bounds import rescale
-
-    x = [0, 2, 4, 6, 8, 10]
-    rescale(x)
-    ```
-
-    ```{python}
-    rescale(x, to=(0, 2))
-    ```
-
-    ```{python}
-    rescale(x, to=(0, 2), _from=(0, 20))
-    ```
+    >>> from mizani.bounds import rescale
+    >>> x = [0, 2, 4, 6, 8, 10]
+    >>> rescale(x)
+    array([0. , 0.2, 0.4, 0.6, 0.8, 1. ])
+    >>> rescale(x, to=(0, 2))
+    array([0. , 0.4, 0.8, 1.2, 1.6, 2. ])
+    >>> rescale(x, to=(0, 2), _from=(0, 20))
+    array([0. , 0.2, 0.4, 0.6, 0.8, 1. ])
     """
     __from = (np.nanmin(x), np.nanmax(x)) if _from is None else _from
     return np.interp(x, __from, to)  # pyright: ignore[reportReturnType]
@@ -114,31 +108,23 @@ def rescale_mid(
 
     Examples
     --------
-    ```{python}
-    from mizani.bounds import rescale_mid
-
-    rescale_mid([1, 2, 3], mid=1)
-    ```
-
-    ```{python}
-    rescale_mid([1, 2, 3], mid=2)
-    ```
+    >>> from mizani.bounds import rescale_mid
+    >>> rescale_mid([1, 2, 3], mid=1)
+    array([0.5 , 0.75, 1.  ])
+    >>> rescale_mid([1, 2, 3], mid=2)
+    array([0. , 0.5, 1. ])
 
     `rescale_mid` does have the same signature as `rescale` and
     `rescale_max`. In cases where we need a compatible function with
     the same signature, we use a closure around the extra `mid` argument.
 
-    ```{python}
-    def rescale_mid_compat(mid):
-        def _rescale(x, to=(0, 1), _from=None):
-            return rescale_mid(x, to, _from, mid=mid)
-        return _rescale
-    ```
-
-    ```{python}
-    rescale_mid2 = rescale_mid_compat(mid=2)
-    rescale_mid2([1, 2, 3])
-    ```
+    >>> def rescale_mid_compat(mid):
+    ...     def _rescale(x, to=(0, 1), _from=None):
+    ...         return rescale_mid(x, to, _from, mid=mid)
+    ...     return _rescale
+    >>> rescale_mid2 = rescale_mid_compat(mid=2)
+    >>> rescale_mid2([1, 2, 3])
+    array([0. , 0.5, 1. ])
     """
     __from: NDArrayFloat = np.array(
         (np.nanmin(x), np.nanmax(x)) if _from is None else _from
@@ -180,43 +166,33 @@ def rescale_max(
 
     Examples
     --------
-    ```{python}
-    import numpy as np
-
-    from mizani.bounds import rescale_max
-
-    x = np.array([0, 2, 4, 6, 8, 10])
-    rescale_max(x, (0, 3))
-    ```
+    >>> import numpy as np
+    >>> from mizani.bounds import rescale_max
+    >>> x = np.array([0, 2, 4, 6, 8, 10])
+    >>> rescale_max(x, (0, 3))
+    array([0. , 0.6, 1.2, 1.8, 2.4, 3. ])
 
     Only the 2nd (max) element of the parameters `to`
     and `_from` are essential to the output.
 
-    ```{python}
-    rescale_max(x, (1, 3))
-    ```
-
-    ```{python}
-    rescale_max(x, (0, 20))
-    ```
+    >>> rescale_max(x, (1, 3))
+    array([0. , 0.6, 1.2, 1.8, 2.4, 3. ])
+    >>> rescale_max(x, (0, 20))
+    array([ 0.,  4.,  8., 12., 16., 20.])
 
     If `max(x) < _from[1]` then values will be
     scaled beyond the requested maximum (`to[1]`).
 
-    ```{python}
-    rescale_max(x, to=(1, 3), _from=(-1, 6))
-    ```
+    >>> rescale_max(x, to=(1, 3), _from=(-1, 6))
+    array([0., 1., 2., 3., 4., 5.])
 
     If the values are the same, they taken on the requested maximum.
     This includes an array of all zeros.
 
-    ```{python}
-    rescale_max(np.array([5, 5, 5]))
-    ```
-
-    ```{python}
-    rescale_max(np.array([0, 0, 0]))
-    ```
+    >>> rescale_max(np.array([5, 5, 5]))
+    array([1., 1., 1.])
+    >>> rescale_max(np.array([0, 0, 0]))
+    array([1., 1., 1.])
     """
     x = np.asarray(x)
     if _from is None:
@@ -254,19 +230,14 @@ def squish_infinite(
 
     Examples
     --------
-    ```{python}
-    import numpy as np
-
-    from mizani.bounds import squish_infinite
-
-    arr1 = np.array([0, .5, .25, np.inf, .44])
-    arr2 = np.array([0, -np.inf, .5, .25, np.inf])
-    squish_infinite(arr1)
-    ```
-
-    ```{python}
-    squish_infinite(arr2, (-10, 9))
-    ```
+    >>> import numpy as np
+    >>> from mizani.bounds import squish_infinite
+    >>> arr1 = np.array([0, .5, .25, np.inf, .44])
+    >>> arr2 = np.array([0, -np.inf, .5, .25, np.inf])
+    >>> squish_infinite(arr1)
+    array([0.  , 0.5 , 0.25, 1.  , 0.44])
+    >>> squish_infinite(arr2, (-10, 9))
+    array([  0.  , -10.  ,   0.5 ,   0.25,   9.  ])
     """
     if is_series(x):
         _x = x.to_numpy().copy().astype(float)
@@ -301,17 +272,12 @@ def squish(
 
     Examples
     --------
-    ```{python}
-    import numpy as np
-
-    from mizani.bounds import squish
-
-    squish([-1.5, 0.2, 0.8, 1.0, 1.2])
-    ```
-
-    ```{python}
-    squish([-np.inf, -1.5, 0.2, 0.8, 1.0, np.inf], only_finite=False)
-    ```
+    >>> import numpy as np
+    >>> from mizani.bounds import squish
+    >>> squish([-1.5, 0.2, 0.8, 1.0, 1.2])
+    array([0. , 0.2, 0.8, 1. , 1. ])
+    >>> squish([-np.inf, -1.5, 0.2, 0.8, 1.0, np.inf], only_finite=False)
+    array([0. , 0. , 0.2, 0.8, 1. , 1. ])
     """
     if is_series(x):
         _x = x.to_numpy().copy().astype(float)
@@ -365,22 +331,15 @@ def censor(
 
     Examples
     --------
-    ```{python}
-    import numpy as np
-
-    from mizani.bounds import censor
-
-    a = np.array([1, 2, np.inf, 3, 4, -np.inf, 5])
-    censor(a, (0, 10))
-    ```
-
-    ```{python}
-    censor(a, (0, 10), False)
-    ```
-
-    ```{python}
-    censor(a, (2, 4))
-    ```
+    >>> import numpy as np
+    >>> from mizani.bounds import censor
+    >>> a = np.array([1, 2, np.inf, 3, 4, -np.inf, 5])
+    >>> censor(a, (0, 10))
+    array([  1.,   2.,  inf,   3.,   4., -inf,   5.])
+    >>> censor(a, (0, 10), False)
+    array([ 1.,  2., nan,  3.,  4., nan,  5.])
+    >>> censor(a, (2, 4))
+    array([ nan,   2.,  inf,   3.,   4., -inf,  nan])
     """
     res = copy(x)
     if not len(x):
@@ -430,19 +389,13 @@ def zero_range(x: tuple[Any, Any], tol: float = EPSILON * 100) -> bool:
 
     Examples
     --------
-    ```{python}
-    from mizani.bounds import zero_range
-
-    zero_range([1, 1])
-    ```
-
-    ```{python}
-    zero_range([1, 2])
-    ```
-
-    ```{python}
-    zero_range([1, 2], tol=2)
-    ```
+    >>> from mizani.bounds import zero_range
+    >>> zero_range([1, 1])
+    True
+    >>> zero_range([1, 2])
+    False
+    >>> zero_range([1, 2], tol=2)
+    True
     """
     if x[0] > x[1]:
         x = x[1], x[0]
@@ -581,33 +534,22 @@ def expand_range(
 
     Examples
     --------
-    ```{python}
-    from mizani.bounds import expand_range
-
-    expand_range((3, 8))
-    ```
-
-    ```{python}
-    expand_range((0, 10), mul=0.1)
-    ```
-
-    ```{python}
-    expand_range((0, 10), add=2)
-    ```
-
-    ```{python}
-    expand_range((0, 10), mul=.1, add=2)
-    ```
-
-    ```{python}
-    expand_range((0, 1))
-    ```
+    >>> from mizani.bounds import expand_range
+    >>> expand_range((3, 8))
+    (3, 8)
+    >>> expand_range((0, 10), mul=0.1)
+    (-1.0, 11.0)
+    >>> expand_range((0, 10), add=2)
+    (-2, 12)
+    >>> expand_range((0, 10), mul=.1, add=2)
+    (-3.0, 13.0)
+    >>> expand_range((0, 1))
+    (0, 1)
 
     When the range has zero width
 
-    ```{python}
-    expand_range((5, 5))
-    ```
+    >>> expand_range((5, 5))
+    (4.5, 5.5)
     """
     x = range
     low, high = x
@@ -660,47 +602,27 @@ def expand_range_distinct(
 
     Examples
     --------
-    ```{python}
-    from mizani.bounds import expand_range_distinct
-
-    expand_range_distinct((3, 8))
-    ```
-
-    ```{python}
-    expand_range_distinct((0, 10), (0.1, 0))
-    ```
-
-    ```{python}
-    expand_range_distinct((0, 10), (0.1, 0, 0.1, 0))
-    ```
-
-    ```{python}
-    expand_range_distinct((0, 10), (0.1, 0, 0, 0))
-    ```
-
-    ```{python}
-    expand_range_distinct((0, 10), (0, 2))
-    ```
-
-    ```{python}
-    expand_range_distinct((0, 10), (0, 2, 0, 2))
-    ```
-
-    ```{python}
-    expand_range_distinct((0, 10), (0, 0, 0, 2))
-    ```
-
-    ```{python}
-    expand_range_distinct((0, 10), (.1, 2))
-    ```
-
-    ```{python}
-    expand_range_distinct((0, 10), (.1, 2, .1, 2))
-    ```
-
-    ```{python}
-    expand_range_distinct((0, 10), (0, 0, .1, 2))
-    ```
+    >>> from mizani.bounds import expand_range_distinct
+    >>> expand_range_distinct((3, 8))
+    (3, 8)
+    >>> expand_range_distinct((0, 10), (0.1, 0))
+    (-1.0, 11.0)
+    >>> expand_range_distinct((0, 10), (0.1, 0, 0.1, 0))
+    (-1.0, 11.0)
+    >>> expand_range_distinct((0, 10), (0.1, 0, 0, 0))
+    (-1.0, 10)
+    >>> expand_range_distinct((0, 10), (0, 2))
+    (-2, 12)
+    >>> expand_range_distinct((0, 10), (0, 2, 0, 2))
+    (-2, 12)
+    >>> expand_range_distinct((0, 10), (0, 0, 0, 2))
+    (0, 12)
+    >>> expand_range_distinct((0, 10), (.1, 2))
+    (-3.0, 13.0)
+    >>> expand_range_distinct((0, 10), (.1, 2, .1, 2))
+    (-3.0, 13.0)
+    >>> expand_range_distinct((0, 10), (0, 0, .1, 2))
+    (0, 13.0)
     """
 
     if len(expand) == 2:

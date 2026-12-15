@@ -4,6 +4,7 @@ Labelling breaks
 
 from __future__ import annotations
 
+import math
 import re
 from bisect import bisect_right
 from collections.abc import Mapping
@@ -1285,7 +1286,15 @@ class label_bytes:
         _all_symbols = self._all_symbols
         symbol = self.symbol
         if symbol == "auto":
-            power = [bisect_right(self._powers, val) for val in x]
+            # Take the magnitude as a float to avoid overflow at the
+            # minimum value of a signed NumPy integer.
+            largest = len(_all_symbols) - 1
+            power = [
+                0
+                if math.isnan(val)
+                else min(bisect_right(self._powers, math.fabs(val)), largest)
+                for val in x
+            ]
             symbols = [_all_symbols[p] for p in power]
         else:
             power = np.array(match([symbol], _all_symbols))

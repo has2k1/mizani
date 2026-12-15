@@ -208,13 +208,12 @@ def precision(x: FloatArrayLike | float) -> float:
     x = np.asarray(x)
     x = np.unique(x[~(np.isnan(x) | np.isinf(x))])
 
-    if len(x) <= 1:
-        return 1
-
-    smallest_diff = np.diff(x).min()
-    if smallest_diff < ROUNDING_ERROR:  # pragma: nocover
+    gaps = np.diff(x)
+    gaps = gaps[gaps >= ROUNDING_ERROR]
+    if not gaps.size:
         return 1
     else:
+        smallest_diff = gaps.min()
         # For some intel processors (Skylake), numpy may be compiled
         # to do a fast but precision losing np.log10 calculation.
         # We add a rounding error incase due to lost precision, a

@@ -329,7 +329,7 @@ def censor(
     only_finite: bool = True,
 ) -> TFloatVector:
     """
-    Convert any values outside of range to a **NULL** type object.
+    Replace out-of-range values with missing values
 
     Parameters
     ----------
@@ -357,6 +357,11 @@ def censor(
     - [](`int`) - `float('nan')`
     - [](`datetime.datetime`) : `np.datetime64(NaT)`
     - [](`datetime.timedelta`) : `np.timedelta64(NaT)`
+
+    If any value falls outside the range, a NumPy array or pandas Series
+    with dtype `uint64` becomes `float64` in the result. This can round
+    in-range integers above `2**53`. To preserve them exactly, use a
+    pandas Series with the nullable `UInt64` dtype.
 
     Examples
     --------
@@ -396,7 +401,9 @@ def censor(
         outside = (x < range[0]) | (x > range[1])
     bool_idx = finite & outside
     if bool_idx.any():
-        if res.dtype == int:
+        if res.dtype == int or (
+            isinstance(res, np.ndarray) and res.dtype.kind == "u"
+        ):
             res = res.astype(float)
         res[bool_idx] = null  # pyright: ignore[reportCallIssue,reportArgumentType]
     return res

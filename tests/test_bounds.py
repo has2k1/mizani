@@ -111,6 +111,32 @@ def test_censor():
         result = censor(["a", "b", "c"], ("a", "z"))
 
 
+@pytest.mark.parametrize("dtype", [np.uint8, np.uint64])
+def test_censor_unsigned_array(dtype):
+    maximum = np.iinfo(dtype).max
+    x = np.array([0, 1, maximum], dtype=dtype)
+
+    in_range = censor(x, (0, maximum))
+    assert in_range.dtype == x.dtype
+    npt.assert_array_equal(in_range, x)
+    npt.assert_array_equal(censor(x, (0, 2)), [0, 1, np.nan])
+    assert x[-1] == maximum
+
+
+def test_censor_unsigned_series():
+    x = pd.Series([0, 1, 4], index=list("abc"), name="weight", dtype="uint64")
+    expected = pd.Series([0, 1, np.nan], index=x.index, name=x.name)
+    pdt.assert_series_equal(censor(x, (0, 2)), expected)
+    assert x.iloc[-1] == 4
+
+
+def test_censor_nullable_unsigned_series():
+    x = pd.Series([0, 1, None, 4], dtype="UInt64")
+    expected = pd.Series([0, 1, None, None], dtype="UInt64")
+    pdt.assert_series_equal(censor(x, (0, 2)), expected)
+    assert x.iloc[-1] == 4
+
+
 def test_expand_range():
     assert expand_range((0, 1)) == (0, 1)
     assert expand_range((0, 1), mul=2) == (-2, 3)

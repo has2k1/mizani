@@ -62,23 +62,16 @@ class breaks_log:
 
     Examples
     --------
-    ```{python}
-    import numpy as np
-
-    from mizani.breaks import breaks_log
-
-    x = np.logspace(3, 6)
-    limits = min(x), max(x)
-    breaks_log()(limits)
-    ```
-
-    ```{python}
-    breaks_log(2)(limits)
-    ```
-
-    ```{python}
-    breaks_log()([0.1, 1])
-    ```
+    >>> import numpy as np
+    >>> from mizani.breaks import breaks_log
+    >>> x = np.logspace(3, 6)
+    >>> limits = min(x), max(x)
+    >>> breaks_log()(limits)
+    array([   1000,   10000,  100000, 1000000])
+    >>> breaks_log(2)(limits)
+    array([  1000, 100000])
+    >>> breaks_log()([0.1, 1])
+    array([0.1, 0.3, 1. , 3. ])
     """
 
     n: int = 5
@@ -224,27 +217,20 @@ class minor_breaks:
 
     Examples
     --------
-    ```{python}
-    from mizani.breaks import minor_breaks
-
-    major = [1, 2, 3, 4]
-    limits = [0, 5]
-    minor_breaks()(major, limits)
-    ```
-
-    ```{python}
-    minor_breaks()([1, 2], (1, 2))
-    ```
+    >>> from mizani.breaks import minor_breaks
+    >>> major = [1, 2, 3, 4]
+    >>> limits = [0, 5]
+    >>> minor_breaks()(major, limits)
+    array([0.5, 1.5, 2.5, 3.5, 4.5])
+    >>> minor_breaks()([1, 2], (1, 2))
+    array([1.5])
 
     More than 1 minor break.
 
-    ```{python}
-    minor_breaks(3)([1, 2], (1, 2))
-    ```
-
-    ```{python}
-    minor_breaks()([1, 2], (1, 2), 3)
-    ```
+    >>> minor_breaks(3)([1, 2], (1, 2))
+    array([1.25, 1.5 , 1.75])
+    >>> minor_breaks()([1, 2], (1, 2), 3)
+    array([1.25, 1.5 , 1.75])
     """
 
     n: int = 1
@@ -327,31 +313,27 @@ class minor_breaks_trans:
 
     Examples
     --------
-    ```{python}
-    from mizani.breaks import minor_breaks
-    from mizani.transforms import sqrt_trans
-
-    major = [1, 2, 3, 4]
-    limits = [0, 5]
-    t1 = sqrt_trans()
-    t1.minor_breaks(major, limits)
-    ```
+    >>> from mizani.breaks import minor_breaks
+    >>> from mizani.transforms import sqrt_trans
+    >>> major = [1, 2, 3, 4]
+    >>> limits = [0, 5]
+    >>> t1 = sqrt_trans()
+    >>> t1.minor_breaks(major, limits)
+    array([1.58113883, 2.54950976, 3.53553391])
 
     Changing the regular `minor_breaks` method
 
-    ```{python}
-    t2 = sqrt_trans()
-    t2.minor_breaks = minor_breaks()
-    t2.minor_breaks(major, limits)
-    ```
+    >>> t2 = sqrt_trans()
+    >>> t2.minor_breaks = minor_breaks()
+    >>> t2.minor_breaks(major, limits)
+    array([0.5, 1.5, 2.5, 3.5, 4.5])
 
     More than 1 minor break
 
-    ```{python}
-    major = [1, 10]
-    limits = [1, 10]
-    t2.minor_breaks(major, limits, 4)
-    ```
+    >>> major = [1, 10]
+    >>> limits = [1, 10]
+    >>> t2.minor_breaks(major, limits, 4)
+    array([2.8, 4.6, 6.4, 8.2])
     """
 
     trans: Trans
@@ -429,21 +411,16 @@ class breaks_date:
 
     Examples
     --------
-    ```{python}
-    from datetime import datetime
-
-    from mizani.breaks import breaks_date
-
-    limits = (datetime(2010, 1, 1), datetime(2026, 1, 1))
-    ```
+    >>> from datetime import datetime
+    >>> from mizani.breaks import breaks_date
+    >>> limits = (datetime(2010, 1, 1), datetime(2026, 1, 1))
 
     Default breaks will be regularly spaced but the spacing
     is automatically determined
 
-    ```{python}
-    breaks = breaks_date(9)
-    [d.year for d in breaks(limits)]
-    ```
+    >>> breaks = breaks_date(9)
+    >>> [d.year for d in breaks(limits)]
+    [2010, 2012, 2014, 2016, 2018, 2020, 2022, 2024, 2026]
     """
 
     n: int = 5
@@ -521,20 +498,15 @@ class breaks_date_width:
     --------
     Breaks at 4 year intervals
 
-    ```{python}
-    from datetime import datetime
-
-    from mizani.breaks import breaks_date_width
-
-    limits = [datetime(2010, 1, 1), datetime(2025, 1, 1)]
-    breaks = breaks_date_width("4 years")
-    [d.year for d in breaks(limits)]
-    ```
-
-    ```{python}
-    breaks = breaks_date_width("4 years", offset=1)
-    [d.year for d in breaks(limits)]
-    ```
+    >>> from datetime import datetime
+    >>> from mizani.breaks import breaks_date_width
+    >>> limits = [datetime(2010, 1, 1), datetime(2025, 1, 1)]
+    >>> breaks = breaks_date_width("4 years")
+    >>> [d.year for d in breaks(limits)]
+    [2010, 2014, 2018, 2022, 2026]
+    >>> breaks = breaks_date_width("4 years", offset=1)
+    >>> [d.year for d in breaks(limits)]
+    [2011, 2015, 2019, 2023, 2027]
     """
 
     width: str
@@ -585,16 +557,13 @@ class breaks_timedelta:
 
     Examples
     --------
-    ```{python}
-    from datetime import timedelta
-
-    from mizani.breaks import breaks_timedelta
-
-    breaks = breaks_timedelta()
-    limits = (timedelta(days=0), timedelta(days=345))
-    major = breaks(limits)
-    [b.days for b in major]
-    ```
+    >>> from datetime import timedelta
+    >>> from mizani.breaks import breaks_timedelta
+    >>> breaks = breaks_timedelta()
+    >>> limits = (timedelta(days=0), timedelta(days=345))
+    >>> major = breaks(limits)
+    >>> [b.days for b in major]
+    [0, 70, 140, 210, 280, 350]
     """
 
     n: int = 5
@@ -719,24 +688,16 @@ class breaks_extended:
 
     Examples
     --------
-    ```{python}
-    from mizani.breaks import breaks_extended
-
-    limits = (0, 9)
-    breaks_extended()(limits)
-    ```
-
-    ```{python}
-    breaks_extended(n=6)(limits)
-    ```
-
-    ```{python}
-    breaks_extended(n=3, only_inside=(True, False))((-7.7, 196.9))
-    ```
-
-    ```{python}
-    breaks_extended(n=5, placement="loose")((1.6, 5.1))
-    ```
+    >>> from mizani.breaks import breaks_extended
+    >>> limits = (0, 9)
+    >>> breaks_extended()(limits)
+    array([ 0. ,  2.5,  5. ,  7.5, 10. ])
+    >>> breaks_extended(n=6)(limits)
+    array([ 0.,  2.,  4.,  6.,  8., 10.])
+    >>> breaks_extended(n=3, only_inside=(True, False))((-7.7, 196.9))
+    array([  0., 100., 200.])
+    >>> breaks_extended(n=5, placement="loose")((1.6, 5.1))
+    array([1.5, 2.5, 3.5, 4.5, 5.5])
     """
 
     n: int = 5
@@ -955,12 +916,10 @@ class breaks_symlog:
 
     Examples
     --------
-    ```{python}
-    from mizani.breaks import breaks_symlog
-
-    limits = (-100, 100)
-    breaks_symlog()(limits)
-    ```
+    >>> from mizani.breaks import breaks_symlog
+    >>> limits = (-100, 100)
+    >>> breaks_symlog()(limits)
+    array([-100,  -10,    0,   10,  100])
     """
 
     def __call__(self, limits: tuple[float, float]) -> NDArrayFloat:
@@ -989,13 +948,11 @@ class breaks_width:
     --------
     Breaks at 4 year intervals
 
-    ```{python}
-    from mizani.breaks import breaks_width
-
-    limits = [3, 14]
-    breaks = breaks_width(width=4)
-    breaks(limits)
-    ```
+    >>> from mizani.breaks import breaks_width
+    >>> limits = [3, 14]
+    >>> breaks = breaks_width(width=4)
+    >>> breaks(limits)
+    array([ 0,  4,  8, 12, 16])
     """
 
     width: float

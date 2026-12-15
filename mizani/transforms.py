@@ -423,21 +423,18 @@ class identity_trans(trans):
     The default trans returns one minor break between every pair
     of major break
 
-    ```{python}
-    from mizani.breaks import minor_breaks
-    from mizani.transforms import identity_trans
-
-    major = [0, 1, 2]
-    t = identity_trans()
-    t.minor_breaks(major)
-    ```
+    >>> from mizani.breaks import minor_breaks
+    >>> from mizani.transforms import identity_trans
+    >>> major = [0, 1, 2]
+    >>> t = identity_trans()
+    >>> t.minor_breaks(major)
+    array([0.5, 1.5])
 
     Create a trans that returns 4 minor breaks
 
-    ```{python}
-    t = identity_trans(minor_breaks_func=minor_breaks(4))
-    t.minor_breaks(major)
-    ```
+    >>> t = identity_trans(minor_breaks_func=minor_breaks(4))
+    >>> t.minor_breaks(major)
+    array([0.2, 0.4, 0.6, 0.8, 1.2, 1.4, 1.6, 1.8])
     """
 
     transform_is_linear: bool = True
@@ -713,31 +710,22 @@ class datetime_trans(trans):
 
     Examples
     --------
-    ```{python}
-    from datetime import datetime
-    from zoneinfo import ZoneInfo
-
-    from mizani.transforms import datetime_trans
-
-    UTC = ZoneInfo("UTC")
-    EST = ZoneInfo("EST")
-    t = datetime_trans(EST)
-    x = [datetime(2022, 1, 20, tzinfo=UTC)]
-    x2 = t.inverse(t.transform(x))
-    list(x) == list(x2)
-    ```
-
-    ```{python}
-    x[0].tzinfo == x2[0].tzinfo
-    ```
-
-    ```{python}
-    x[0].tzinfo.key
-    ```
-
-    ```{python}
-    x2[0].tzinfo.key
-    ```
+    >>> from datetime import datetime
+    >>> from zoneinfo import ZoneInfo
+    >>> from mizani.transforms import datetime_trans
+    >>> UTC = ZoneInfo("UTC")
+    >>> EST = ZoneInfo("EST")
+    >>> t = datetime_trans(EST)
+    >>> x = [datetime(2022, 1, 20, tzinfo=UTC)]
+    >>> x2 = t.inverse(t.transform(x))
+    >>> list(x) == list(x2)
+    True
+    >>> x[0].tzinfo == x2[0].tzinfo
+    False
+    >>> x[0].tzinfo.key
+    'UTC'
+    >>> x2[0].tzinfo.key
+    'EST'
     """
 
     tz: tzinfo | str | None = None

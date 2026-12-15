@@ -99,9 +99,10 @@ version_scheme = 'post-release'
 # https://docs.pytest.org/en/stable/reference/reference.html#ini-options-ref
 [tool.pytest.ini_options]
 testpaths = [
+    "mizani",
     "tests"
 ]
-addopts = "--pyargs --cov=mizani --cov-report=xml"
+addopts = "--pyargs --cov=mizani --cov-report=xml --doctest-modules"
 
 ########## Tool - Coverage ##########
 # Coverage.py

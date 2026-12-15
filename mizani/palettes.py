@@ -128,15 +128,11 @@ def hls_palette(
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import hls_palette
-
-    len(hls_palette(2))
-    ```
-
-    ```{python}
-    len(hls_palette(9))
-    ```
+    >>> from mizani.palettes import hls_palette
+    >>> len(hls_palette(2))
+    2
+    >>> len(hls_palette(9))
+    9
     """
     hues = np.linspace(0, 1, n_colors + 1)[:-1]
     hues += h
@@ -178,15 +174,11 @@ def hsluv_palette(
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import hsluv_palette
-
-    len(hsluv_palette(3))
-    ```
-
-    ```{python}
-    len(hsluv_palette(11))
-    ```
+    >>> from mizani.palettes import hsluv_palette
+    >>> len(hsluv_palette(3))
+    3
+    >>> len(hsluv_palette(11))
+    11
     """
     hues = np.linspace(0, 1, n_colors + 1)[:-1]
     hues += h
@@ -219,20 +211,17 @@ class rescale_pal(_continuous_pal):
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import rescale_pal
-
-    palette = rescale_pal()
-    palette([0, .2, .4, .6, .8, 1])
-    ```
+    >>> from mizani.palettes import rescale_pal
+    >>> palette = rescale_pal()
+    >>> palette([0, .2, .4, .6, .8, 1])
+    array([0.1 , 0.28, 0.46, 0.64, 0.82, 1.  ])
 
     The returned palette expects inputs in the `[0, 1]`
     range. Any value outside those limits is clipped to
     `range[0]` or `range[1]`.
 
-    ```{python}
-    palette([-2, -1, 0.2, .4, .8, 2, 3])
-    ```
+    >>> palette([-2, -1, 0.2, .4, .8, 2, 3])
+    array([0.1 , 0.1 , 0.28, 0.46, 0.82, 1.  , 1.  ])
     """
 
     range: tuple[float, float] = (0.1, 1)
@@ -261,15 +250,12 @@ class area_pal(_continuous_pal):
 
     Examples
     --------
-    ```{python}
-    import numpy as np
-
-    from mizani.palettes import area_pal
-
-    x = np.arange(0, .6, .1)**2
-    palette = area_pal()
-    palette(x)
-    ```
+    >>> import numpy as np
+    >>> from mizani.palettes import area_pal
+    >>> x = np.arange(0, .6, .1)**2
+    >>> palette = area_pal()
+    >>> palette(x)
+    array([1. , 1.5, 2. , 2.5, 3. , 3.5])
 
     The results are equidistant because the input `x` is in
     area space, i.e it is squared.
@@ -300,15 +286,12 @@ class abs_area(_continuous_pal):
 
     Examples
     --------
-    ```{python}
-    import numpy as np
-
-    from mizani.palettes import abs_area
-
-    x = np.arange(0, .8, .1)**2
-    palette = abs_area(5)
-    palette(x)
-    ```
+    >>> import numpy as np
+    >>> from mizani.palettes import abs_area
+    >>> x = np.arange(0, .8, .1)**2
+    >>> palette = abs_area(5)
+    >>> palette(x)
+    array([0. , 0.5, 1. , 1.5, 2. , 2.5, 3. , 3.5])
 
     Compared to [](`~mizani.palettes.area_pal`),
     [](`~mizani.palettes.abs_area`) will handle values
@@ -344,12 +327,10 @@ class grey_pal(_discrete_pal):
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import grey_pal
-
-    palette = grey_pal()
-    palette(5)
-    ```
+    >>> from mizani.palettes import grey_pal
+    >>> palette = grey_pal()
+    >>> palette(5)
+    ['#333333', '#737373', '#989898', '#b4b4b4', '#cccccc']
     """
 
     start: float = 0.2
@@ -398,15 +379,11 @@ class hue_pal(_discrete_pal):
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import hue_pal
-
-    hue_pal()(5)
-    ```
-
-    ```{python}
-    hue_pal((100, 300))(5)
-    ```
+    >>> from mizani.palettes import hue_pal
+    >>> hue_pal()(5)
+    ['#f8766d', '#a3a500', '#00bf7d', '#00b0f6', '#e76bf3']
+    >>> hue_pal((100, 300))(5)
+    ['#88ac00', '#00be67', '#00becd', '#3fa1ff', '#e36ef6']
     """
 
     h: float | tuple[float, float] = 15
@@ -455,15 +432,11 @@ class hls_pal(_discrete_pal):
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import hls_pal
-
-    hls_pal()(5)
-    ```
-
-    ```{python}
-    hls_pal(color_space='hsluv')(5)
-    ```
+    >>> from mizani.palettes import hls_pal
+    >>> hls_pal()(5)
+    ['#db5f57', '#b9db57', '#57db94', '#5784db', '#c957db']
+    >>> hls_pal(color_space='hsluv')(5)
+    ['#e0697e', '#9b9054', '#569d79', '#5b98ab', '#b675d7']
     """
 
     h: float = 0.01
@@ -525,34 +498,23 @@ class brewer_pal(_discrete_pal):
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import brewer_pal
-
-    brewer_pal()(5)
-    ```
-
-    ```{python}
-    brewer_pal('qual')(5)
-    ```
-
-    ```{python}
-    brewer_pal('qual', 2)(5)
-    ```
-
-    ```{python}
-    brewer_pal('seq', 'PuBuGn')(5)
-    ```
+    >>> from mizani.palettes import brewer_pal
+    >>> brewer_pal()(5)
+    ['#EFF3FF', '#BDD7E7', '#6BAED6', '#3182BD', '#08519C']
+    >>> brewer_pal('qual')(5)
+    ['#7FC97F', '#BEAED4', '#FDC086', '#FFFF99', '#386CB0']
+    >>> brewer_pal('qual', 2)(5)
+    ['#1B9E77', '#D95F02', '#7570B3', '#E7298A', '#66A61E']
+    >>> brewer_pal('seq', 'PuBuGn')(5)
+    ['#F6EFF7', '#BDC9E1', '#67A9CF', '#1C9099', '#016C59']
 
     A named palette does not need a matching `type`.
 
-    ```{python}
-    pal = brewer_pal(palette='Set2')
-    pal(3)
-    ```
-
-    ```{python}
-    pal.type
-    ```
+    >>> pal = brewer_pal(palette='Set2')
+    >>> pal(3)
+    ['#66C2A5', '#FC8D62', '#8DA0CB']
+    >>> pal.type
+    'qualitative'
 
     The available color names for each palette type can be
     obtained using the following code:
@@ -622,18 +584,13 @@ class gradient_n_pal(_continuous_color_pal):
 
     Examples
     --------
-    ```{python}
-    import numpy as np
-
-    from mizani.palettes import gradient_n_pal
-
-    palette = gradient_n_pal(['red', 'blue'])
-    palette([0, .25, .5, .75, 1])
-    ```
-
-    ```{python}
-    palette([-np.inf, 0, np.nan, 1, np.inf])
-    ```
+    >>> import numpy as np
+    >>> from mizani.palettes import gradient_n_pal
+    >>> palette = gradient_n_pal(['red', 'blue'])
+    >>> palette([0, .25, .5, .75, 1])
+    ['#ff0000', '#bf0040', '#7f0080', '#4000bf', '#0000ff']
+    >>> palette([-np.inf, 0, np.nan, 1, np.inf])
+    [None, '#ff0000', None, '#0000ff', None]
     """
 
     colors: Sequence[str]
@@ -667,12 +624,10 @@ class cmap_pal(_continuous_color_pal):
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import cmap_pal
-
-    palette = cmap_pal('viridis')
-    palette([.1, .2, .3, .4, .5])
-    ```
+    >>> from mizani.palettes import cmap_pal
+    >>> palette = cmap_pal('viridis')
+    >>> palette([.1, .2, .3, .4, .5])
+    ['#482475', '#414487', '#355f8d', '#2a788e', '#21918c']
     """
 
     name: str
@@ -712,12 +667,10 @@ class cmap_d_pal(_discrete_pal):
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import cmap_d_pal
-
-    palette = cmap_d_pal('viridis')
-    palette(5)
-    ```
+    >>> from mizani.palettes import cmap_d_pal
+    >>> palette = cmap_d_pal('viridis')
+    >>> palette(5)
+    ['#440154', '#3b528b', '#21918c', '#5ec962', '#fde725']
     """
 
     name: str
@@ -760,12 +713,10 @@ class desaturate_pal(gradient_n_pal):
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import desaturate_pal
-
-    palette = desaturate_pal('red', .1)
-    palette([0, .25, .5, .75, 1])
-    ```
+    >>> from mizani.palettes import desaturate_pal
+    >>> palette = desaturate_pal('red', .1)
+    >>> palette([0, .25, .5, .75, 1])
+    ['#ff0000', '#e21d1d', '#c53a3a', '#a95656', '#8c7373']
     """
 
     def __init__(self, color: str, prop: float, reverse: bool = False):
@@ -804,12 +755,10 @@ class manual_pal(_discrete_pal):
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import manual_pal
-
-    palette = manual_pal(['a', 'b', 'c', 'd', 'e'])
-    palette(3)
-    ```
+    >>> from mizani.palettes import manual_pal
+    >>> palette = manual_pal(['a', 'b', 'c', 'd', 'e'])
+    >>> palette(3)
+    ['a', 'b', 'c']
     """
 
     values: Sequence[Any]
@@ -844,18 +793,13 @@ def xkcd_palette(colors: Sequence[str]) -> Sequence[RGBHexColor]:
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import xkcd_palette
-
-    palette = xkcd_palette(['red', 'green', 'blue'])
-    palette
-    ```
-
-    ```{python}
-    from mizani._colors.named_colors import XKCD
-
-    list(sorted(XKCD.keys()))[:4]
-    ```
+    >>> from mizani.palettes import xkcd_palette
+    >>> palette = xkcd_palette(['red', 'green', 'blue'])
+    >>> palette
+    ['#E50000', '#15B01A', '#0343DF']
+    >>> from mizani._colors.named_colors import XKCD
+    >>> list(sorted(XKCD.keys()))[:4]
+    ['xkcd:acid green', 'xkcd:adobe', 'xkcd:algae', 'xkcd:algae green']
     """
     return [get_named_color(f"xkcd:{name}") for name in colors]
 
@@ -879,18 +823,13 @@ def crayon_palette(colors: Sequence[str]) -> Sequence[RGBHexColor]:
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import crayon_palette
-
-    palette = crayon_palette(['almond', 'silver', 'yellow'])
-    palette
-    ```
-
-    ```{python}
-    from mizani._colors.named_colors import CRAYON
-
-    list(sorted(CRAYON.keys()))[:3]
-    ```
+    >>> from mizani.palettes import crayon_palette
+    >>> palette = crayon_palette(['almond', 'silver', 'yellow'])
+    >>> palette
+    ['#EED9C4', '#C9C0BB', '#FBE870']
+    >>> from mizani._colors.named_colors import CRAYON
+    >>> list(sorted(CRAYON.keys()))[:3]
+    ['crayon:almond', 'crayon:antique brass', 'crayon:apricot']
     """
     return [get_named_color(f"crayon:{name}") for name in colors]
 
@@ -938,12 +877,10 @@ class cubehelix_pal(_discrete_pal):
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import cubehelix_pal
-
-    palette = cubehelix_pal()
-    palette(5)
-    ```
+    >>> from mizani.palettes import cubehelix_pal
+    >>> palette = cubehelix_pal()
+    >>> palette(5)
+    ['#edd1cb', '#d499a7', '#aa678f', '#6e4071', '#2d1e3e']
     """
 
     start: int = 0
@@ -981,16 +918,12 @@ def identity_pal() -> Callable[[T], T]:
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import identity_pal
-
-    palette = identity_pal()
-    palette(9)
-    ```
-
-    ```{python}
-    palette([2, 4, 6])
-    ```
+    >>> from mizani.palettes import identity_pal
+    >>> palette = identity_pal()
+    >>> palette(9)
+    9
+    >>> palette([2, 4, 6])
+    [2, 4, 6]
     """
     return identity
 
@@ -1002,12 +935,10 @@ class none_pal(_discrete_pal):
 
     Examples
     --------
-    ```{python}
-    from mizani.palettes import none_pal
-
-    palette = none_pal()
-    palette(5)
-    ```
+    >>> from mizani.palettes import none_pal
+    >>> palette = none_pal()
+    >>> palette(5)
+    [None, None, None, None, None]
     """
 
     def __call__(self, n: int) -> Sequence[None]:

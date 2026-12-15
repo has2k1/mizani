@@ -118,6 +118,11 @@ def test_label_number():
         assert label_number(scale=0)([1]) == ["0"]
 
 
+def test_label_number_ignores_rounding_error_between_ticks() -> None:
+    ticks = [0, 0.25, 0.5, 0.5000000000000001]
+    assert label_number()(ticks) == ["0.00", "0.25", "0.50", "0.50"]
+
+
 def test_label_number_scale_cut_uses_magnitude_thresholds() -> None:
     cuts = {0: "", 1e3: "K", 1e6: "M"}
     x = np.array([0, 250, 500, 750, 1250, 1500]) * 1e3

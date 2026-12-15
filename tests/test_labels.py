@@ -253,8 +253,8 @@ def test_label_number_with_byte_scale_cuts() -> None:
         "1 MB",
     ]
     assert label_number(scale_cut=cut_bytes("binary"))([1, 1024, 1024**2]) == [
-        "1 iB",
-        "1 kiB",
+        "1 B",
+        "1 KiB",
         "1 MiB",
     ]
 

@@ -169,14 +169,13 @@ def cut_bytes(
         If `units` is not `si` or `binary`.
     """
     if units == "si":
-        base, suffix = 1000, "B"
+        base, prefixes, suffix = 1000, "kMGTPEZY", "B"
     elif units == "binary":
-        base, suffix = 1024, "iB"
+        base, prefixes, suffix = 1024, "KMGTPEZY", "iB"
     else:
         raise ValueError("`units` must be either `si` or `binary`")
 
-    prefixes = ("k", "M", "G", "T", "P", "E", "Z", "Y")
-    cuts: dict[float, str] = {0: f" {suffix}"}
+    cuts: dict[float, str] = {0: " B"}
     cuts.update(
         {
             base**power: f" {prefix}{suffix}"

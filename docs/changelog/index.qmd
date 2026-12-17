@@ -42,7 +42,7 @@ description: Changes in each release of mizani, newest first.
 
 ### Bug Fixes
 
-- [](`~mizani.utils.precision`) now uses the smallest gap between the
+- ``mizani.utils.precision`` now uses the smallest gap between the
   values, not the gap between the two smallest values. Before,
   [](`~mizani.labels.label_number`) labelled `[0, 10, 10.5]` as
   `["0", "10", "10"]`, and repeated values made it round to whole numbers.
@@ -116,7 +116,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 ### Bug Fixes
 
-- Fixed but in [](`~mizani._colors.to_rgba`) used by plotnine to recognise
+- Fixed but in ``mizani._colors.to_rgba`` used by plotnine to recognise
   numpy integers and floats as alpha values. And also to recognise `None` and
   and an empty string to also mean `"none"`, which is recognised by Matplotlib.
 
@@ -128,7 +128,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 - Changed [](`~mizani.palettes.hue_pal`) to use HCL color space
   from HSL (or HSLuv) space. The previous functionality is now available
-  with [](`~mizani.palettes.hls_pal`).
+  with ``mizani.palettes.hls_pal``.
 - [](`~mizani.breaks.breaks_date`) now only accepts parameter `n`, the
   desired number of breaks. To generate breaks by the `width`, use
   [](`~mizani.breaks.breaks_date_width`).
@@ -349,31 +349,31 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 ### API Changes
 
-- [](`~mizani.formatters.mpl_format`) has been removed,
-  [](`~mizani.formatters.number_format`) takes its place.
-- [](`~mizani.breaks.mpl_breaks`) has been removed,
-  [](`~mizani.breaks.extended_breaks`) has always been the default
+- ``mizani.formatters.mpl_format`` has been removed,
+  ``mizani.formatters.number_format`` takes its place.
+- ``mizani.breaks.mpl_breaks`` has been removed,
+  ``mizani.breaks.extended_breaks`` has always been the default
   and it is sufficient.
 - matplotlib has been removed as a dependency of mizani.
 - mizani now requires python 3.9 and above.
-- The units parameter for of [](`~mizani.formatters.timedelta_format`)
+- The units parameter for of ``mizani.formatters.timedelta_format``
   now accepts the values `"min", "day", "week", "month"`,
   instead of `"m", "d", "w", "M"`.
 - The naming convention for break formatting methods has changed from
   `\*\_format` to `label\_\*`. Specifically these methods have been renamed.
-  - `comma_format` is now [](`~mizani.formatters.label_comma`)
-  - `custom_format` is now [](`~mizani.formatters.label_custom`)
-  - `currency_format` is now [](`~mizani.formatters.label_currency`)
-  - `label_dollar` is now [](`~mizani.formatters.label_dollar`)
-  - `percent_format` is now [](`~mizani.formatters.label_percent`)
-  - `scientific_format` is now [](`~mizani.formatters.label_scientific`)
-  - `date_format` is now [](`~mizani.formatters.label_date`)
-  - `number_format` is now [](`~mizani.formatters.label_number`)
-  - `log_format` is now [](`~mizani.formatters.label_log`)
-  - `timedelta_format` is now [](`~mizani.formatters.label_timedelta`)
-  - `pvalue_format` is now [](`~mizani.formatters.label_pvalue`)
-  - `ordinal_format` is now [](`~mizani.formatters.label_ordinal`)
-  - `number_bytes_format` is now [](`~mizani.formatters.label_bytes`)
+  - `comma_format` is now ``mizani.formatters.label_comma``
+  - `custom_format` is now ``mizani.formatters.label_custom``
+  - `currency_format` is now ``mizani.formatters.label_currency``
+  - `label_dollar` is now ``mizani.formatters.label_dollar``
+  - `percent_format` is now ``mizani.formatters.label_percent``
+  - `scientific_format` is now ``mizani.formatters.label_scientific``
+  - `date_format` is now ``mizani.formatters.label_date``
+  - `number_format` is now ``mizani.formatters.label_number``
+  - `log_format` is now ``mizani.formatters.label_log``
+  - `timedelta_format` is now ``mizani.formatters.label_timedelta``
+  - `pvalue_format` is now ``mizani.formatters.label_pvalue``
+  - `ordinal_format` is now ``mizani.formatters.label_ordinal``
+  - `number_bytes_format` is now ``mizani.formatters.label_bytes``
 - The naming convention for break calculating methods has changed from
   `\*\_breaks` to `breaks\_\*`. Specifically these methods have been renamed.
   - `log_breaks` is now [](`~mizani.breaks.breaks_log`)
@@ -381,7 +381,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
   - `date_breaks` is now [](`~mizani.breaks.breaks_date`)
   - `timedelta_breaks` is now [](`~mizani.breaks.breaks_timedelta`)
   - `extended_breaks` is now [](`~mizani.breaks.breaks_extended`)
-- [](`~mizani.transforms.trans.dataspace_is_numerical`) has changed
+- ``mizani.transforms.trans.dataspace_is_numerical`` has changed
   to [](`~mizani.transforms.trans.domain_is_numerical`) and it is now
   determined dynamically.
 - The default ``minor_breaks`` for all transforms that are not linear
@@ -400,7 +400,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 ### Bug Fixes
 
-- Fixed regression in but in [](`~mizani.formatters.date_format`) where
+- Fixed regression in but in ``mizani.formatters.date_format`` where
   it cannot deal with UTC timezone from [](`~datetime.timezone`)
   [\#30](https://github.com/has2k1/mizani/issues/30).
 
@@ -412,7 +412,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 ### Bug Fixes
 
-- Fixed but in [](`~mizani.formatters.date_format`) to handle datetime
+- Fixed but in ``mizani.formatters.date_format`` to handle datetime
   sequences within the same timezone but a mixed daylight saving state.
   [(plotnine \#687)](https://github.com/has2k1/plotnine/issues/687)
 
@@ -441,13 +441,13 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 ### Bug Fixes
 
-- Fixed regression bug in [](`~mizani.formatters.log_format`) for
+- Fixed regression bug in ``mizani.formatters.log_format`` for
   where formatting for bases 2, 8 and 16 would fail if the values were
   float-integers.
 
 ### Enhancements
 
-- [](`~mizani.formatters.log_format`) now uses exponent notation
+- ``mizani.formatters.log_format`` now uses exponent notation
   for bases other than base 10.
 
 ## v0.8.0
@@ -463,7 +463,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
   removed in a future version.
 - [](`~mizani.transforms.datetime_trans`) gained parameter `tz`
   that controls the timezone of the transformation.
-- [](`~mizani.formatters.log_format`) gained boolean parameter
+- ``mizani.formatters.log_format`` gained boolean parameter
   `mathtex` for TeX values as understood matplotlib instead of
   values in scientific notation.
 
@@ -480,9 +480,9 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 ### API Changes
 
-- [](`~mizani.formatters.comma_format`) is now imported
+- ``mizani.formatters.comma_format`` is now imported
   automatically when using `*`.
-- Fixed issue with [](`~mizani.scales.scale_discrete`) so that if
+- Fixed issue with ``mizani.scales.scale_discrete`` so that if
   you train on data with `Nan` and specify and old range that also
   has `NaN`, the result range does not include two `NaN` values.
 
@@ -515,7 +515,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 ### Bug Fixes
 
-- Fixed regression in [](`mizani.scales.scale_discrete.train`) when
+- Fixed regression in ``mizani.scales.scale_discrete.train`` when
   trainning on values with some categoricals that have common elements.
 
 ## v0.7.0
@@ -526,12 +526,12 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 ### Bug Fixes
 
-- Fixed issue with [](`mizani.formatters.log_breaks`) where non-linear
+- Fixed issue with ``mizani.formatters.log_breaks`` where non-linear
   breaks could not be generated if the limits where greater than the
   largest integer `sys.maxsize`.
 - Fixed [](`mizani.palettes.gradient_n_pal`) to return `nan` for
   `nan` values.
-- Fixed [](`mizani.scales.scale_discrete.train`) when training categoricals
+- Fixed ``mizani.scales.scale_discrete.train`` when training categoricals
   to maintain the order.
   [(plotnine \#381)](https://github.com/has2k1/plotnine/issues/381)
 
@@ -543,16 +543,16 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 ### New
 
-- Added [](`~mizani.formatters.pvalue_format`)
-- Added [](`~mizani.formatters.ordinal_format`)
-- Added [](`~mizani.formatters.number_bytes_format`)
+- Added ``mizani.formatters.pvalue_format``
+- Added ``mizani.formatters.ordinal_format``
+- Added ``mizani.formatters.number_bytes_format``
 - Added [](`~mizani.transforms.pseudo_log_trans`)
 - Added [](`~mizani.transforms.reciprocal_trans`)
 - Added [](`~mizani.transforms.modulus_trans`)
 
 ### Enhancements
 
-- [](`mizani.breaks.date_breaks`) now supports intervals in the  
+- ``mizani.breaks.date_breaks`` now supports intervals in the\
   order of seconds.
 
 - [](`mizani.palettes.brewer_pal`) now supports a direction argument
@@ -572,12 +572,12 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 ### Enhancements
 
-- [](`mizani.formatters.log_format`) now does a better job of
+- ``mizani.formatters.log_format`` now does a better job of
   approximating labels for numbers like `3.000000000000001e-05`.
 
 ### API Changes
 
-- `exponent_threshold` parameter of [](`mizani.formatters.log_format`) has
+- `exponent_threshold` parameter of ``mizani.formatters.log_format`` has
   been deprecated.
 
 ## v0.5.3
@@ -612,12 +612,12 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 ### Bug Fixes
 
-- Fixed issue with [](`~mizani.breaks.log_breaks`), so that it does
+- Fixed issue with ``mizani.breaks.log_breaks``, so that it does
   not fail needlessly when the limits in the (0, 1) range.
 
 ### Enhancements
 
-- Changed [](`~mizani.formatters.log_format`) to return better
+- Changed ``mizani.formatters.log_format`` to return better
   formatted breaks.
 
 ## v0.5.0
@@ -630,7 +630,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 - Support for python 2 has been removed.
 
-- [](`~mizani.breaks.minor_breaks.call`) and  
+- ``mizani.breaks.minor_breaks.call`` and\
   meth:\`~mizani.breaks.trans_minor_breaks.call\` now accept optional
   parameter `n` which is the number of minor breaks between any two
   major breaks.
@@ -643,7 +643,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 - Better support for handling missing values when training discrete
   scales.
-- Changed the algorithm for [](`~mizani.breaks.log_breaks`), it can
+- Changed the algorithm for ``mizani.breaks.log_breaks``, it can
   now return breaks that do not fall on the integer powers of the base.
 
 ## v0.4.6
@@ -669,7 +669,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 [![image](https://zenodo.org/badge/DOI/10.5281/zenodo.1115676.svg)](https://doi.org/10.5281/zenodo.1115676)
 
-- Fixed [](`~mizani.formatters.date_format`) to respect the timezones
+- Fixed ``mizani.formatters.date_format`` to respect the timezones
   of the dates ([\#8](https://github.com/has2k1/mizani/issues/8)).
 
 ## v0.4.3
@@ -678,9 +678,9 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 [![image](https://zenodo.org/badge/DOI/10.5281/zenodo.1069571.svg)](https://doi.org/10.5281/zenodo.1069571)
 
-- Changed [](`~mizani.breaks.date_breaks`) to have more variety
+- Changed ``mizani.breaks.date_breaks`` to have more variety
   in the spacing between the breaks.
-- Fixed [](`~mizani.formatters.date_format`) to respect time part
+- Fixed ``mizani.formatters.date_format`` to respect time part
   of the date ([\#7](https://github.com/has2k1/mizani/issues/7)).
 
 ## v0.4.2
@@ -715,7 +715,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
   classes, with a ``__call__`` method. How they are used has not
   changed, but this makes them move flexible.
 - `ExtendedWilkson` class has been removed.
-  [](`~mizani.breaks.extended_breaks`) now contains the implementation
+  ``mizani.breaks.extended_breaks`` now contains the implementation
   of the break calculating algorithm.
 
 ## v0.3.4
@@ -727,7 +727,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 - Fixed issue where some formatters methods failed if passed empty
   `breaks` argument.
 
-- Fixed issue with [](`~mizani.breaks.log_breaks`) where if the
+- Fixed issue with ``mizani.breaks.log_breaks`` where if the
   limits were with in the same order of magnitude the calculated
   breaks were always the ends of the order of magnitude.
 
@@ -741,12 +741,12 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 [![image](https://zenodo.org/badge/DOI/10.5281/zenodo.854777.svg)](https://doi.org/10.5281/zenodo.854777)
 
 - Fixed *SettingWithCopyWarnings* in [](`~mizani.bounds.squish_infinite`).
-- Added [](`~mizani.formatters.log_format`).
+- Added ``mizani.formatters.log_format``.
 
 ### API Changes
 
 - Added [](`~mizani.transforms.log_trans`) now uses
-  [](`~mizani.formatters.log_format`) as the formatting method.
+  ``mizani.formatters.log_format`` as the formatting method.
 
 ## v0.3.2
 
@@ -762,7 +762,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 [![image](https://zenodo.org/badge/DOI/10.5281/zenodo.815721.svg)](https://doi.org/10.5281/zenodo.815721)
 
-- Fixed bug where using [](`~mizani.breaks.log_breaks`) with
+- Fixed bug where using ``mizani.breaks.log_breaks`` with
   Numpy 1.13.0 led to a `ValueError`.
 
 ## v0.3.0
@@ -779,14 +779,14 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
   palette from the cubehelix system.
 - Fixed bug where a color palette would raise an exception when
   passed a single scalar value instead of a list-like.
-- [](`~mizani.breaks.extended_breaks`) and
-  [](`~mizani.breaks.mpl_breaks`) now return a single break if
+- ``mizani.breaks.extended_breaks`` and
+  ``mizani.breaks.mpl_breaks`` now return a single break if
   the limits are equal. Previous, one run into an *Overflow* and
   the other returned a sequence filled with *n* of the same limit.
 
 ### API Changes
 
-- [](`~mizani.breaks.mpl_breaks`) now returns a function
+- ``mizani.breaks.mpl_breaks`` now returns a function
   that (strictly) expects a tuple with the minimum and maximum values.
 
 ## v0.2.0
@@ -798,16 +798,16 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 - Fixed bug in [](`~mizani.bounds.censor`) where a sequence of
   values with an irregular index would lead to an exception.
 - Fixed boundary issues due internal loss of precision in ported
-  function [](`~mizani.utils.seq`).
-- Added [](`mizani.breaks.extended_breaks`) which computes breaks
+  function ``mizani.utils.seq``.
+- Added ``mizani.breaks.extended_breaks`` which computes breaks
   using a modified version of Wilkinson's tick algorithm.
-- Changed the default function [](`mizani.transforms.trans.breaks_`)
+- Changed the default function ``mizani.transforms.trans.breaks_``
   used by [](`mizani.transforms.trans`) to compute breaks from
-  [](`mizani.breaks.mpl_breaks`) to
-  [](`mizani.breaks.extended_breaks`).
-- [](`mizani.breaks.timedelta_breaks`) now uses
-  [](`mizani.breaks.extended_breaks`) internally instead of
-  [](`mizani.breaks.mpl_breaks`).
+  ``mizani.breaks.mpl_breaks`` to
+  ``mizani.breaks.extended_breaks``.
+- ``mizani.breaks.timedelta_breaks`` now uses
+  ``mizani.breaks.extended_breaks`` internally instead of
+  ``mizani.breaks.mpl_breaks``.
 - Added manual palette function [](`mizani.palettes.manual_pal`).
 - Requires `pandas` version 0.19.0 or higher.
 

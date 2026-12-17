@@ -3,7 +3,7 @@ name: Documentation
 on:
   push:
     branches:
-      - '*'
+      - '**'
     # release.yml calls this workflow for a final release tag once the
     # package is on PyPI. The push of the release branch has already
     # built the tagged commit.

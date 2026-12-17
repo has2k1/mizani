@@ -46,8 +46,18 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install Quarto
-        uses: quarto-dev/quarto-actions/setup@8a96df13519ee81fd526f2dfca5962811136661b # v2.2.0
+      - name: Install Quarto 2
+        working-directory: ${{ runner.temp }}
+        env:
+          Q2_VERSION: "2.0.52"
+          Q2_SHA256: d497f6e8b4ed0d2f532589efebb2e7d3718668fbb1488eca8bdabfe140413c5d
+        run: |
+          curl -fsSL -o q2.tar.gz \
+            "https://github.com/quarto-dev/q2/releases/download/v$Q2_VERSION/q2-$Q2_VERSION-linux_amd64.tar.gz"
+          echo "$Q2_SHA256  q2.tar.gz" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin"
+          tar -xzf q2.tar.gz -C "$HOME/.local/bin" q2
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Install Packages
         run: uv sync --group doc
@@ -55,7 +65,7 @@ jobs:
       - name: Environment Information
         run: |
           uv pip list
-          quarto --version
+          q2 --version
 
       - name: Check that the reference lists every export
         run: uv run python tools/check_doc_reference.py

@@ -87,6 +87,8 @@ coverage:
 	$(UVRUN) coverage html
 	$(BROWSER) htmlcov/index.html
 
+docs docs-preview: export GREAT_DOCS_QUARTO = q2
+
 docs:
 	$(UVRUN) great-docs build
 

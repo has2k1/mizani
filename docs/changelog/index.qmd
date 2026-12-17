@@ -217,7 +217,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 
 ### New
 
-- [](`~mizani.transforms.trans`) gained new method `diff_type_to_num` that
+- [](`~mizani.transforms.trans`) gained new method ``diff_type_to_num`` that
   should be helpful with some arithmetic operations for non-numeric domains.
 
 ## v0.12.2
@@ -378,13 +378,13 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
   `\*\_breaks` to `breaks\_\*`. Specifically these methods have been renamed.
   - `log_breaks` is now [](`~mizani.breaks.breaks_log`)
   - `trans_minor_breaks` is now [](`~mizani.breaks.minor_breaks_trans`)
-  - `date_breaks` is now [](`~mizani.breaks. breaks_date`)
-  - `timedelta_breaks` is now [](`~mizani.breaks. breaks_timedelta`)
-  - `extended_breaks` is now [](`~mizani.breaks. breaks_extended`)
+  - `date_breaks` is now [](`~mizani.breaks.breaks_date`)
+  - `timedelta_breaks` is now [](`~mizani.breaks.breaks_timedelta`)
+  - `extended_breaks` is now [](`~mizani.breaks.breaks_extended`)
 - [](`~mizani.transforms.trans.dataspace_is_numerical`) has changed
   to [](`~mizani.transforms.trans.domain_is_numerical`) and it is now
   determined dynamically.
-- The default `minor_breaks` for all transforms that are not linear
+- The default ``minor_breaks`` for all transforms that are not linear
   are now calculated in dataspace. But only if the dataspace is
   numerical.
 
@@ -712,7 +712,7 @@ Fixed test cases that were failing for the upcoming python 3.14 release.
 ### API Changes
 
 - Breaks and formatter generating functions have been converted to
-  classes, with a `__call__` method. How they are used has not
+  classes, with a ``__call__`` method. How they are used has not
   changed, but this makes them move flexible.
 - `ExtendedWilkson` class has been removed.
   [](`~mizani.breaks.extended_breaks`) now contains the implementation

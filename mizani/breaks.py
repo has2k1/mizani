@@ -321,7 +321,7 @@ class minor_breaks_trans:
     >>> t1.minor_breaks(major, limits)
     array([1.58113883, 2.54950976, 3.53553391])
 
-    Changing the regular `minor_breaks` method
+    Changing the regular ``minor_breaks`` method
 
     >>> t2 = sqrt_trans()
     >>> t2.minor_breaks = minor_breaks()

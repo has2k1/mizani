@@ -1,122 +1,85 @@
-.PHONY: clean-pyc clean-build docs docs-preview clean build
+# Keep the dependency versions selected by the CI test matrix.
+UVRUN := uv run --active --no-sync
+UVSYNC := uv sync --active --inexact
 
-# NOTE: Take care not to use tabs in any programming flow outside the
-# make target
+.PHONY: all help install develop develop-update
+.PHONY: lint lint-fix ruff format format-fix fix typecheck
+.PHONY: test test-fast coverage docs docs-preview
+.PHONY: build dist release-major release-minor release-patch
+.PHONY: clean clean-build clean-cache clean-test
 
-# Use uv (if it is installed) to run all python related commands,
-# and prefere the active environment over .venv in a parent folder
-ifeq ($(OS),Windows_NT)
-  HAS_UV := $(if $(shell where uv 2>NUL),true,false)
-else
-  HAS_UV := $(if $(shell command -v uv 2>/dev/null),true,false)
-endif
+all: help
 
-ifeq ($(HAS_UV),true)
-  PYTHON ?= uv run --active python
-  PIP ?= uv pip
-  UVRUN ?= uv run --active
-else
-  PYTHON ?= python
-  PIP ?= pip
-  UVRUN ?=
-endif
+help: Makefile
+	@awk -F ':.*## ' '/^[a-z].*## / {printf "  %-16s %s\n", $$1, $$2}' $<
 
-BROWSER := $(PYTHON) -mwebbrowser
+install: ## Install Mizani as a non-editable package
+	$(UVSYNC) --no-editable --reinstall-package mizani
 
-all:
-	@echo "Using Python: $(PYTHON)"
+develop: ## Install Mizani in editable mode with development and docs tools
+	$(UVSYNC) --extra all --group doc
 
-help:
-	@echo "clean - remove all build, test, coverage and Python artifacts"
-	@echo "clean-build - remove build artifacts"
-	@echo "clean-pyc - remove Python file artifacts"
-	@echo "clean-test - remove test and coverage artifacts"
-	@echo "lint - check style with flake8"
-	@echo "test - run tests quickly with the default Python"
-	@echo "coverage - check code coverage quickly with the default Python"
-	@echo "docs - build the documentation website with great-docs"
-	@echo "docs-preview - serve the documentation website locally"
-	@echo "release - package and upload a release"
-	@echo "dist - package"
-	@echo "install - install the package to the active Python's site-packages"
+develop-update: ## Upgrade development dependencies and pre-commit hooks
+	$(UVSYNC) --extra all --group doc --upgrade
+	$(UVRUN) pre-commit autoupdate
 
-clean: clean-build clean-cache clean-test
+lint: ## Check for lint errors with Ruff
+	$(UVRUN) ruff check . $(args)
 
-clean-build:
-	rm -fr build/
-	rm -fr dist/
-	find . -name '*.egg-info' -exec rm -fr {} +
+ruff: lint ## Run the same checks as lint
 
-clean-cache:
-	find . -name '__pycache__' -exec rm -fr {} +
-
-clean-test:
-	$(UVRUN) coverage erase
-	rm -f .coverage
-	rm -f coverage.xml
-	rm -fr htmlcov/
-
-ruff:
-	ruff check . $(args)
-
-format:
-	$(UVRUN) ruff format --check .
-
-format-fix:
-	$(UVRUN) ruff format .
-
-lint:
-	$(UVRUN) ruff check .
-
-lint-fix:
+lint-fix: ## Fix lint errors with Ruff
 	$(UVRUN) ruff check --fix .
 
-fix: format-fix lint-fix
+format: ## Check formatting with Ruff
+	$(UVRUN) ruff format --check .
 
-typecheck:
+fix: lint-fix ## Fix lint errors and format the code
+format-fix: ## Format the code with Ruff
+fix format-fix:
+	$(UVRUN) ruff format .
+
+typecheck: ## Check types with Pyright
 	$(UVRUN) pyright
 
-test: clean-test
+test: ## Run all tests, including slow tests
 	$(UVRUN) pytest --runslow
 
-test-fast: clean-test
+test-fast: ## Run all tests except slow tests
 	$(UVRUN) pytest
 
-coverage:
+coverage: ## Show coverage from the last test run and open the HTML report
 	$(UVRUN) coverage report -m
 	$(UVRUN) coverage html
-	$(BROWSER) htmlcov/index.html
+	$(UVRUN) python -m webbrowser htmlcov/index.html
 
 docs docs-preview: export GREAT_DOCS_QUARTO = q2
 
-docs:
+docs: ## Build the documentation
 	$(UVRUN) great-docs build
 
-docs-preview:
+docs-preview: ## Preview the documentation locally
 	$(UVRUN) great-docs preview
 
-release-major:
-	@$(PYTHON) ./tools/release-checklist.py major
+dist: clean-build ## Build the source distribution and wheel
+	uv build
 
-release-minor:
-	@$(PYTHON) ./tools/release-checklist.py minor
+build: dist ## Build the same packages as dist
 
-release-patch:
-	@$(PYTHON) ./tools/release-checklist.py patch
+release-major: ## Copy the major release checklist to the clipboard
+release-minor: ## Copy the minor release checklist to the clipboard
+release-patch: ## Copy the patch release checklist to the clipboard
+release-major release-minor release-patch: release-%:
+	@$(UVRUN) python tools/release-checklist.py $*
 
-dist: clean-build
-	$(PYTHON) -m build
-	ls -l dist
+clean: clean-build clean-cache clean-test ## Run all three cleanup tasks
 
-build: dist
+clean-build: ## Remove build artefacts
+	rm -fr build dist mizani.egg-info
 
-install: clean
-	ls -l dist
-	$(PIP) install .
+clean-cache: ## Remove Python bytecode caches
+	find mizani tests tools -type d -name __pycache__ -prune -exec rm -fr {} +
 
-develop: clean-cache
-	$(PIP) install -e ".[all]" --group doc
-
-develop-update: clean-cache
-	$(PIP) install --upgrade -e ".[all]" --group doc
-	$(UVRUN) pre-commit autoupdate
+clean-test: ## Remove test and coverage artefacts
+	rm -fr .pytest_cache htmlcov
+	rm -f .coverage .coverage.* coverage.xml

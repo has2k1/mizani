@@ -4,18 +4,15 @@ on:
   push:
     branches:
       - '**'
-    # release.yml calls this workflow for a final release tag once the
-    # package is on PyPI. The push of the release branch has already
-    # built the tagged commit.
-    tags-ignore:
-      - 'v[0-9]*'
   pull_request:
+  release:
+    types: [edited]
   workflow_dispatch:
     inputs:
       deploy:
         description: Publish the site to GitHub Pages
         type: boolean
-        default: true
+        default: false
   workflow_call:
     inputs:
       deploy:
@@ -23,21 +20,61 @@ on:
         default: false
 
 jobs:
+  refresh:
+    if: github.event_name == 'release' && github.event.action == 'edited' && !github.event.release.draft
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      # An edit can refer to any release. Rebuild the version on Pages.
+      - name: Refresh the published site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          status=$(curl -sS -H 'Cache-Control: no-cache' -o stable -w '%{http_code}' \
+            https://has2k1.github.io/mizani/stable-tag.txt)
+          if [ "$status" = 404 ]; then
+            echo "No stable site yet"
+            exit 0
+          fi
+          test "$status" = 200
+          tag=$(cat stable)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh workflow run docs.yml --repo "$GITHUB_REPOSITORY" --ref "$tag" -f deploy=true
+
   build:
     runs-on: ubuntu-latest
 
-    # We want to run on external PRs, but not on our own internal PRs as they'll be run
-    # by the push to the branch.
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    # A branch push already covers a pull request from this repository.
+    if: >-
+      github.event.action != 'edited' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
 
     strategy:
       matrix:
         python-version: [3.14]
 
     steps:
+      - name: Require a published stable release for Pages
+        if: inputs.deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF_TYPE" = tag
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,isPrerelease | jq -e '.isDraft == false and .isPrerelease == false'
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            curl -fsS "https://pypi.org/pypi/mizani/${GITHUB_REF_NAME#v}/json" |
+              jq -e '.urls | length > 0'
+          fi
+          echo "SETUPTOOLS_SCM_PRETEND_VERSION_FOR_MIZANI=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+
       - name: Checkout Code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.sha }}
           # setuptools_scm needs the tags to compute the version on the site
           fetch-depth: 0
 
@@ -71,7 +108,19 @@ jobs:
         run: uv run python tools/check_doc_reference.py
 
       - name: Build Documentation
+        env:
+          GH_TOKEN: ${{ inputs.deploy && github.token || '' }}
         run: make docs
+
+      - name: Verify the changelog before deployment
+        if: inputs.deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate 'repos/{owner}/{repo}/releases?per_page=100' \
+            --jq '.[] | select(.draft == false) | .html_url' > "$RUNNER_TEMP/releases"
+          uv run --no-sync python tools/check_changelog.py "$RUNNER_TEMP/releases" "$GITHUB_REF_NAME"
+          echo "$GITHUB_REF_NAME" > docs/_site/stable-tag.txt
 
       - name: Upload the site for local preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

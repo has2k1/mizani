@@ -5,7 +5,7 @@ UVSYNC := uv sync --active --inexact
 .PHONY: all help install develop develop-update
 .PHONY: lint lint-fix ruff format format-fix fix typecheck
 .PHONY: test test-fast coverage docs docs-preview
-.PHONY: build dist release-major release-minor release-patch
+.PHONY: build dist check-dist check-tag release test-release
 .PHONY: clean clean-build clean-cache clean-test
 
 all: help
@@ -66,11 +66,17 @@ dist: clean-build ## Build the source distribution and wheel
 
 build: dist ## Build the same packages as dist
 
-release-major: ## Copy the major release checklist to the clipboard
-release-minor: ## Copy the minor release checklist to the clipboard
-release-patch: ## Copy the patch release checklist to the clipboard
-release-major release-minor release-patch: release-%:
-	@$(UVRUN) python tools/release-checklist.py $*
+check-dist: dist ## Build and check the source distribution and wheel
+	$(UVRUN) twine check --strict dist/*
+
+export TAG
+check-tag: ## Check the syntax of a release tag (TAG=v0.15.0a1)
+	@$(UVRUN) python tools/check_release_tag.py "$$TAG"
+
+release: check-tag ## Draft a GitHub release from release-notes.md and TAG
+test-release: check-tag ## Request a TestPyPI upload for TAG
+release test-release:
+	@$(UVRUN) python tools/check_release_tag.py "$$TAG" --$@
 
 clean: clean-build clean-cache clean-test ## Run all three cleanup tasks
 

@@ -904,7 +904,7 @@ class symlog_trans(trans):
         return np.sign(x) * np.log1p(np.abs(x))
 
     def inverse(self, x: FloatArrayLike) -> NDArrayFloat:
-        return np.sign(x) * (np.exp(np.abs(x)) - 1)
+        return np.sign(x) * np.expm1(np.abs(x))
 
 
 def gettrans(t: str | Type[trans] | trans | None = None):

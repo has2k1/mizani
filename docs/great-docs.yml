@@ -94,8 +94,6 @@ changelog:
   enabled: true
   max_releases: 1000
 
-pre_render: scripts/changelog.py
-
 site_root:
   files: [changelog/index.html]
 

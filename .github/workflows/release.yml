@@ -60,7 +60,7 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-latest
-    environment: ${{ github.event_name == 'release' && 'release' || 'testpypi' }}
+    environment: ${{ github.event_name == 'release' && 'release' || 'test-release' }}
     permissions:
       id-token: write
     env:

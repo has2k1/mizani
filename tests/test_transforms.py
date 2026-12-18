@@ -195,6 +195,10 @@ def test_symlog_trans():
     arr = np.hstack([-np.array(pos[::-1]), pos])
     _test_trans(symlog_trans, arr)
 
+    trans = symlog_trans()
+    small = np.array([-1e-20, 0.0, 1e-20])
+    npt.assert_allclose(trans.inverse(trans.transform(small)), small, atol=0)
+
 
 def test_probability_trans():
     with pytest.raises(ValueError):

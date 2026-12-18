@@ -12,6 +12,7 @@ env/
 build/
 develop-eggs/
 dist/
+/release-notes.md
 downloads/
 eggs/
 .eggs/

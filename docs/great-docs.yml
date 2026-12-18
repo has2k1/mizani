@@ -91,18 +91,8 @@ site_url: https://has2k1.github.io/mizani/
 # ---------------------------
 # Auto-generate a Changelog page from GitHub Releases.
 changelog:
-  enabled: false
-
-# Custom Sections
-# ---------------
-# Add custom page groups (examples, tutorials, blog, etc.) to the site.
-# Each section gets a navbar link and a sidebar. An auto-generated
-# card-based index page is created only when `index: true` is set;
-# otherwise the navbar links directly to the first page in the section.
-# If you provide your own index.qmd in the directory it is always used.
-sections:
-  - title: Changelog
-    dir: changelog
+  enabled: true
+  max_releases: 1000
 
 # Colors & Navbar
 # ---------------

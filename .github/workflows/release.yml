@@ -1,99 +1,105 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - 'v[0-9]*'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Check the pushed tag and its Test run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/check_release_tag.py "$GITHUB_REF_NAME" --ci
+
   run-tests:
-    name: Run all tests
+    needs: validate
     uses: ./.github/workflows/testing.yml
 
-  check-semver-tag:
-    name: Check if the tag is in semantic version format
-    needs: [run-tests]
+  build:
+    needs: run-tests
     runs-on: ubuntu-latest
-    outputs:
-      tag_type: ${{ steps.check-tag.outputs.tag_type }}
-      publish_on: ${{ steps.check-tag.outputs.publish_on }}
-
-    strategy:
-      matrix:
-        python-version: ["3.14"]
-
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: ${{ matrix.python-version }}
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
 
-      - name: Check for semantic version tag
-        id: check-tag
-        run: uv run python tools/gha_check_semver.py
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.14"
 
-      - name: See outputs
-        shell: bash
+      - name: Build and verify both distributions
         run: |
-          echo "tag_type="${{ steps.check-tag.outputs.tag_type }}
-          echo "publish_on="${{ steps.check-tag.outputs.publish_on }}
+          test "$(git rev-parse "$GITHUB_REF^{commit}")" = "$GITHUB_SHA"
+          # A final release and its candidate can share a commit.
+          export SETUPTOOLS_SCM_PRETEND_VERSION_FOR_MIZANI="${GITHUB_REF_NAME#v}"
+          uv sync --group release
+          make check-dist
+          uv run --no-sync python tools/check_dist.py "${GITHUB_REF_NAME#v}"
 
-  # Ref: https://github.com/pypa/gh-action-pypi-publish
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distributions
+          path: dist/*
+          if-no-files-found: error
+          overwrite: true
+
   publish:
-    name: Build and publish Python 🐍 distributions 📦 to TestPyPI or PyPI
-    needs: [check-semver-tag]
+    needs: build
     runs-on: ubuntu-latest
-
-    if: ${{ needs.check-semver-tag.outputs.publish_on != '' }}
-
-    environment:
-      name: release
-      url: https://github.com/has2k1/mizani
-
+    environment: ${{ github.event_name == 'release' && 'release' || 'test-release' }}
     permissions:
-      id-token: write  # IMPORTANT: this permission is mandatory for trusted publishing
-
-    strategy:
-      matrix:
-        python-version: ["3.14"]
-
+      id-token: write
+    env:
+      INDEX: ${{ github.event_name == 'release' && 'pypi.org' || 'test.pypi.org' }}
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          python-version: ${{ matrix.python-version }}
+          name: distributions
+          path: dist
 
-      - name: Install Packages
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: false
+
+      - name: Publish the checked files
         run: |
-          uv sync
-          uv pip install build
+          # On retry, skip only files whose hashes match the index.
+          host=upload.pypi.org
+          if [ "$INDEX" = test.pypi.org ]; then host=test.pypi.org; fi
+          uv publish --trusted-publishing always \
+            --check-url "https://$INDEX/simple/" \
+            --publish-url "https://$host/legacy/"
 
-      - name: Build a wheel and a source tarball
-        run: make dist
-
-      - name: Publish distribution 📦 to Test PyPI
-        if: ${{ needs.check-semver-tag.outputs.publish_on == 'testpypi' }}
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          repository-url: https://test.pypi.org/legacy/
-          skip-existing: true
-
-      - name: Publish distribution 📦 to PyPI
-        if: ${{ needs.check-semver-tag.outputs.publish_on == 'pypi' }}
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          skip-existing: true
+      - name: Report publication
+        if: always()
+        shell: bash
+        env:
+          OUTCOME: ${{ job.status }}
+        run: |
+          echo "$GITHUB_REF_NAME at $GITHUB_SHA on $INDEX ($OUTCOME)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$OUTCOME" != success ]; then
+            curl -fsS "https://$INDEX/pypi/mizani/${GITHUB_REF_NAME#v}/json" |
+              jq -r '.urls[] | "- " + .filename + " " + .digests.sha256' >> "$GITHUB_STEP_SUMMARY" ||
+              echo "Could not confirm files on $INDEX" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   publish-docs:
-    name: Publish the documentation to GitHub Pages
-    needs: [check-semver-tag, publish]
-    if: ${{ needs.check-semver-tag.outputs.publish_on == 'pypi' }}
+    needs: publish
+    if: github.event_name == 'release' && !github.event.release.prerelease
     permissions:
       contents: read
       pages: write

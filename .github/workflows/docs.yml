@@ -5,8 +5,6 @@ on:
     branches:
       - '**'
   pull_request:
-  release:
-    types: [edited]
   workflow_dispatch:
     inputs:
       deploy:
@@ -20,36 +18,11 @@ on:
         default: false
 
 jobs:
-  refresh:
-    if: github.event_name == 'release' && github.event.action == 'edited' && !github.event.release.draft
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-      contents: read
-    steps:
-      # An edit can refer to any release. Rebuild the version on Pages.
-      - name: Refresh the published site
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          status=$(curl -sS -H 'Cache-Control: no-cache' -o stable -w '%{http_code}' \
-            https://has2k1.github.io/mizani/stable-tag.txt)
-          if [ "$status" = 404 ]; then
-            echo "No stable site yet"
-            exit 0
-          fi
-          test "$status" = 200
-          tag=$(cat stable)
-          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          gh workflow run docs.yml --repo "$GITHUB_REPOSITORY" --ref "$tag" -f deploy=true
-
   build:
     runs-on: ubuntu-latest
 
     # A branch push already covers a pull request from this repository.
-    if: >-
-      github.event.action != 'edited' &&
-      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
 
     strategy:
       matrix:

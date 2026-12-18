@@ -8,8 +8,6 @@ from pathlib import Path
 
 
 def check_changelog(site: Path, releases: set[str], tag: str) -> None:
-    if not (site / "changelog/index.html").is_file():
-        raise SystemExit("Missing redirect from /mizani/changelog/")
     page = (site / "changelog.html").read_text()
     rendered = set(re.findall(r'<a href="([^"]+)">GitHub</a>', page))
     missing = releases - rendered

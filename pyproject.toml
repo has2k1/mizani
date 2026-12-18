@@ -64,7 +64,7 @@ typing = [
 [project.urls]
 homepage = "https://has2k1.github.io/mizani/"
 repository = "https://github.com/has2k1/mizani"
-changelog = "https://has2k1.github.io/mizani/changelog/"
+changelog = "https://has2k1.github.io/mizani/changelog.html"
 ci = "https://github.com/has2k1/mizani/actions"
 
 # Dependency groups are not part of the published metadata, so the git

@@ -94,9 +94,6 @@ changelog:
   enabled: true
   max_releases: 1000
 
-site_root:
-  files: [changelog/index.html]
-
 # Colors & Navbar
 # ---------------
 

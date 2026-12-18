@@ -200,8 +200,6 @@ def test_distribution_metadata(tmp_path: Path, bad: str) -> None:
 
 
 def test_incomplete_history(tmp_path: Path) -> None:
-    (tmp_path / "changelog").mkdir()
-    (tmp_path / "changelog/index.html").touch()
     url = "https://github.com/has2k1/mizani/releases/tag/"
     (tmp_path / "changelog.html").write_text(
         f'<a href="{url}v0.15.0">GitHub</a>'

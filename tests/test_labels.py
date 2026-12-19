@@ -118,6 +118,20 @@ def test_label_number():
         assert label_number(scale=0)([1]) == ["0"]
 
 
+def test_label_number_separators() -> None:
+    label = label_currency(prefix="€", big_mark=".", decimal_mark=",")
+    assert label([1234.56, -1234567.89]) == ["€1.234,56", "-€1.234.567,89"]
+
+    weight = label_number(
+        prefix="Est. ",
+        suffix=" kg.",
+        big_mark=" ",
+        decimal_mark=",",
+        precision=2,
+    )
+    assert weight([1234.56]) == ["Est. 1 234,56 kg."]
+
+
 def test_label_number_ignores_rounding_error_between_ticks() -> None:
     ticks = [0, 0.25, 0.5, 0.5000000000000001]
     assert label_number()(ticks) == ["0.00", "0.25", "0.50", "0.50"]

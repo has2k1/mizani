@@ -159,6 +159,21 @@ def test_reverse_trans():
     _test_trans(reverse_trans, arr)
 
 
+@pytest.mark.parametrize("dtype", [np.uint8, np.uint64])
+def test_reverse_trans_unsigned(dtype):
+    t = reverse_trans()
+    x = np.array([0, 1, 255], dtype=dtype)
+    expected = [0, -1, -255]
+    npt.assert_array_equal(t.transform(x), expected)
+    npt.assert_array_equal(t.inverse(x), expected)
+
+
+def test_reverse_trans_nullable_unsigned():
+    x = pd.Series([1, None, 3], index=list("abc"), dtype="UInt8")
+    expected = pd.Series([-1, None, -3], index=x.index, dtype="Float64")
+    pd.testing.assert_series_equal(reverse_trans().transform(x), expected)
+
+
 def test_sqrt_trans():
     _test_trans(sqrt_trans, arr)
 

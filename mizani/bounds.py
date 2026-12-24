@@ -361,7 +361,7 @@ def censor(
     bool_idx = finite & outside
     if bool_idx.any():
         if res.dtype == int or (
-            isinstance(res, np.ndarray) and res.dtype.kind == "u"
+            isinstance(res, np.ndarray) and res.dtype.kind in "iu"
         ):
             res = res.astype(float)
         res[bool_idx] = null  # pyright: ignore[reportCallIssue,reportArgumentType]

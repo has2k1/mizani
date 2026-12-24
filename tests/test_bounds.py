@@ -85,6 +85,14 @@ def test_censor():
     assert all(isinstance(val, np.datetime64) for val in result[:2])
     assert all(isinstance(val, np.datetime64) for val in result[-2:])
 
+    # np.timedelta
+    limits = np.timedelta64(200, "s"), np.timedelta64(205, "s")
+    x = np.array([np.timedelta64(i, "s") for i in range(198, 208)])
+    result = censor(x, limits)
+    assert_equal(result[2:-2], x[2:-2])
+    assert np.isnat(result[:2]).all()
+    assert np.isnat(result[-2:]).all()
+
     # pd.Timedelta
     limits = pd.Timedelta(seconds=2010), pd.Timedelta(seconds=2020)
     x = np.array([pd.Timedelta(seconds=i) for i in range(2008, 2023)])
@@ -121,6 +129,17 @@ def test_censor_unsigned_array(dtype):
     npt.assert_array_equal(in_range, x)
     npt.assert_array_equal(censor(x, (0, 2)), [0, 1, np.nan])
     assert x[-1] == maximum
+
+
+@pytest.mark.parametrize("dtype", [np.int8, np.int16, np.int32, np.float32])
+def test_censor_narrow_dtype_array(dtype):
+    x = np.array([0, 1, 4], dtype=dtype)
+
+    in_range = censor(x, (0, 4))
+    assert in_range.dtype == x.dtype
+    npt.assert_array_equal(in_range, x)
+    npt.assert_array_equal(censor(x, (0, 2)), [0, 1, np.nan])
+    assert x[-1] == 4
 
 
 def test_censor_unsigned_series():

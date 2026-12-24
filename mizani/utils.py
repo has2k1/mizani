@@ -335,10 +335,8 @@ def get_null_value(x: Any) -> NullType:
 
     x0 = next(iter(x))
     numeric_types: Sequence[type] = (
-        np.int32,
-        np.int64,
-        np.unsignedinteger,
-        np.float64,
+        np.integer,
+        np.floating,
         int,
         float,
         bool,
@@ -347,7 +345,10 @@ def get_null_value(x: Any) -> NullType:
     dtype = getattr(x, "dtype", None)
     if isinstance(dtype, np.dtype) and dtype.kind == "O":
         return None
-    elif isinstance(x0, numeric_types):  # type: ignore
+    # np.timedelta64 is a subclass of np.integer, so check for it first
+    elif isinstance(x0, (np.datetime64, np.timedelta64)):
+        return type(x0)("NaT", "s")
+    elif isinstance(x0, numeric_types):
         return float("nan")
     # pandas types subclass cypthon types, so check
     # for them first
@@ -355,8 +356,6 @@ def get_null_value(x: Any) -> NullType:
         return type(x0)("NaT")
     elif isinstance(x0, (datetime, timedelta)):
         return None
-    elif isinstance(x0, (np.datetime64, np.timedelta64)):
-        return type(x0)("NaT", "s")
     elif isna(x0):
         return x0
     else:

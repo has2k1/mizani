@@ -554,6 +554,8 @@ class boxcox_trans(trans):
 
     def transform(self, x: FloatArrayLike) -> NDArrayFloat:
         x = np.asarray(x)
+        if x.dtype.kind in "iu":
+            x = x.astype(float)
         if np.any((x + self.offset) < 0):
             raise ValueError(
                 "boxcox_trans must be given only positive values. "
@@ -566,6 +568,8 @@ class boxcox_trans(trans):
 
     def inverse(self, x: FloatArrayLike) -> NDArrayFloat:
         x = np.asarray(x)
+        if x.dtype.kind in "iu":
+            x = x.astype(float)
         if np.abs(self.p) < 1e-7:
             return np.exp(x) - self.offset
         else:

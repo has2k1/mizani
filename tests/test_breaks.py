@@ -17,7 +17,7 @@ from mizani.breaks import (
     minor_breaks,
     minor_breaks_trans,
 )
-from mizani.transforms import log_trans, trans
+from mizani.transforms import log10_trans, log_trans, sqrt_trans, trans
 
 
 def test_log_breaks():
@@ -121,6 +121,14 @@ def test_minor_breaks():
     # single major break
     minor = minor_breaks()([2], limits)
     assert len(minor) == 0
+
+
+@pytest.mark.parametrize("transform", [log10_trans, sqrt_trans])
+@pytest.mark.parametrize("major", [np.array([]), np.array([1.0])])
+@pytest.mark.parametrize("limits", [None, (0.5, 1.5)])
+def test_minor_breaks_trans_without_interval(transform, major, limits):
+    minor = transform().minor_breaks(major, limits)
+    npt.assert_array_equal(minor, np.array([]))
 
 
 def test_minor_breaks_trans():

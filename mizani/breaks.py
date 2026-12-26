@@ -365,6 +365,9 @@ class minor_breaks_trans:
         out : array_like
             Minor breaks
         """
+        if len(major) < 2:
+            return np.array([])
+
         if limits is None:
             limits = min_max(major)
 

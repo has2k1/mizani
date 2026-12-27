@@ -450,15 +450,22 @@ class identity_trans(trans):
 class reverse_trans(trans):
     """
     Reverse Transformation
+
+    Unsigned integers are converted to floats before negation to avoid
+    wraparound. Values above `2**53` may lose precision.
     """
 
     transform_is_linear: bool = True
 
     def transform(self, x):
+        if not hasattr(x, "dtype"):
+            x = np.asarray(x)
+        if x.dtype.kind == "u":
+            return np.negative(x, dtype=float)
         return np.negative(x)
 
     def inverse(self, x):
-        return np.negative(x)
+        return self.transform(x)
 
 
 @dataclass(kw_only=True)

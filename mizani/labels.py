@@ -331,12 +331,12 @@ class label_number:
         # https://docs.python.org/3/library/string.html#format-string-syntax
         # Specfically using the Format Specification Mini-Language
 
-        # python format only accepts ",", "_" to separate the thousands
-        # if we have a non-standard value, we use "," & replace it after
-        valid_big_mark = self.big_mark in ("", ",", "_")
-        sep = self.big_mark if valid_big_mark else ","
-
-        fmt = (f"{self.prefix}{{num:{sep}.{{precision}}f}}{{suffix}}").format
+        # Translate both marks in one pass so swapped separators stay distinct.
+        sep = "," if self.big_mark else ""
+        fmt = f"{{num:{sep}.{{precision}}f}}".format
+        marks = None
+        if self.big_mark != sep or self.decimal_mark != ".":
+            marks = str.maketrans({",": self.big_mark, ".": self.decimal_mark})
 
         x = np.asarray(x, dtype=float)
         if self.scale_cut is None:
@@ -363,15 +363,12 @@ class label_number:
         digits = -np.floor(np.log10(accuracies)).astype(int)
         digits = np.minimum(np.maximum(digits, 0), 20)
 
-        res = [
-            fmt(num=abs(num), precision=int(ndigits), suffix=suffix)
-            for num, ndigits, suffix in zip(x_scaled, digits, suffixes)
-        ]
-        if not valid_big_mark:
-            res = [s.replace(",", self.big_mark) for s in res]
-
-        if self.decimal_mark != ".":
-            res = [s.replace(".", self.decimal_mark) for s in res]
+        res = []
+        for num, ndigits, suffix in zip(x_scaled, digits, suffixes):
+            value = fmt(num=abs(num), precision=int(ndigits))
+            if marks is not None:
+                value = value.translate(marks)
+            res.append(f"{self.prefix}{value}{suffix}")
 
         pos_fmt = f"{self.style_positive}{{s}}".format
 

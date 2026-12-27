@@ -114,6 +114,24 @@ def test_boxcox_trans():
     npt.assert_array_almost_equal(x, xti)
 
 
+def test_boxcox_integer_offset():
+    x = np.array([0, 255], dtype=np.uint8)
+    t = boxcox_trans(0.5, offset=1)
+    npt.assert_allclose(t.transform(x), [0, 30])
+
+
+def test_boxcox_integer_powers():
+    x = np.array([1, 200], dtype=np.int16)
+    t = boxcox_trans(2)
+    npt.assert_allclose(t.transform(x), [0, 19999.5])
+    npt.assert_allclose(boxcox_trans(-1).transform([1, 2]), [0, 0.5])
+
+
+def test_boxcox_integer_inverse():
+    x = np.array([0, 20000], dtype=np.int16)
+    npt.assert_allclose(boxcox_trans(2).inverse(x), [1, np.sqrt(40001)])
+
+
 def test_modulus_trans():
     _test_trans(modulus_trans(0), arr)
     _test_trans(modulus_trans(0.5), arr * 10)

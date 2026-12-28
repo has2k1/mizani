@@ -11,6 +11,7 @@ from mizani.breaks import (
     breaks_date_width,
     breaks_extended,
     breaks_log,
+    breaks_symlog,
     breaks_timedelta,
     breaks_timedelta_width,
     breaks_width,
@@ -78,6 +79,22 @@ def test_log_breaks():
     # bases & negative breaks
     breaks = breaks_log(base=2)([0.9, 2.9])
     npt.assert_array_almost_equal(breaks, [0.5, 1.0, 2.0, 4.0])
+
+
+@pytest.mark.parametrize(
+    ("limits", "expected"),
+    [
+        ((-100, 100), [-100, -10, 0, 10, 100]),
+        ((0, 100), [0, 10, 100]),
+        ((-100, 0), [-100, -10, 0]),
+        ((0.01, 100), [0, 10, 100]),
+        ((-100, 0.01), [-100, -10, 0]),
+        ((0.001, 0.5), [0]),
+        ((0, 0), [0]),
+    ],
+)
+def test_breaks_symlog(limits, expected):
+    npt.assert_array_equal(breaks_symlog()(limits), expected)
 
 
 def test_minor_breaks():

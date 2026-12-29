@@ -632,6 +632,8 @@ class modulus_trans(trans):
 
     def transform(self, x: FloatArrayLike) -> NDArrayFloat:
         x = np.asarray(x)
+        if x.dtype.kind in "iu":
+            x = x.astype(float)
         p, offset = self.p, self.offset
 
         if np.abs(self.p) < 1e-7:
@@ -641,6 +643,8 @@ class modulus_trans(trans):
 
     def inverse(self, x: FloatArrayLike) -> NDArrayFloat:
         x = np.asarray(x)
+        if x.dtype.kind in "iu":
+            x = x.astype(float)
         p, offset = self.p, self.offset
 
         if np.abs(self.p) < 1e-7:

@@ -324,6 +324,25 @@ def test_timedelta_trans():
     assert all(isinstance(val, (float, int, np.number)) for val in sdiff_num)
 
 
+def test_timedelta_breaks_outside_nanosecond_range() -> None:
+    t = timedelta_trans()
+    limits = (timedelta(days=199_999.5), timedelta(days=200_000.5))
+    # Older pandas versions require an explicit resolution for large values.
+    ticks = t.breaks(tuple(pd.Timedelta(np.timedelta64(x)) for x in limits))
+    expected = t.breaks(limits)
+    assert timedelta(days=200_000) in ticks
+    assert_equal(ticks, expected)
+    assert t.format(ticks) == t.format(expected)
+
+
+def test_timedelta_breaks_nanoseconds() -> None:
+    t = timedelta_trans()
+    ticks = t.breaks((pd.Timedelta(0, "ns"), pd.Timedelta(25, "ns")))
+    ns = range(0, 26, 5)
+    assert_equal(ticks, [pd.Timedelta(n, "ns") for n in ns])
+    assert t.format(ticks) == [f"{n} ns" for n in ns]
+
+
 def test_pd_timedelta_trans():
     x = [timedelta(days=i) for i in range(1, 11)]
     t = pd_timedelta_trans()

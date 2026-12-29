@@ -157,7 +157,7 @@ def match(
         if x not in lookup:
             lookup[x] = i
 
-    if incomparables:
+    if incomparables is not None:
         skip = set(incomparables)
         lst = [
             lookup.get(x, nomatch) if x not in skip else nomatch for x in v1

@@ -927,7 +927,10 @@ class breaks_symlog:
 
     def __call__(self, limits: tuple[float, float]) -> NDArrayFloat:
         def _signed_log10(x):
-            return np.round(np.sign(x) * np.log10(np.sign(x) * x)).astype(int)
+            # Magnitudes below 1 count as 0, as the logarithm would give
+            # them a negative exponent, i.e. flip the sign of the break.
+            magnitude = np.maximum(np.abs(x), 1)
+            return np.round(np.sign(x) * np.log10(magnitude)).astype(int)
 
         l, h = _signed_log10(limits)
         exps = np.arange(l, h + 1, 1)

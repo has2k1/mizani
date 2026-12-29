@@ -459,7 +459,7 @@ def trim_breaks(breaks: Sequence[TC], limits: tuple[TC, TC]) -> Sequence[TC]:
     #      BbbbbbbB
     #
     #     L--------L
-    #      BbbbbbbbB
+    #     BbbbbbbbB
     #
     #     L--------L
     #      BbbbbbbbB

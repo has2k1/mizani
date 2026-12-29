@@ -73,6 +73,8 @@ jobs:
 
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
+          # Pin the publisher while attestation generation is in preview.
+          version: "0.14.0"
           enable-cache: false
 
       - name: Publish the checked files
@@ -81,6 +83,8 @@ jobs:
           host=upload.pypi.org
           if [ "$INDEX" = test.pypi.org ]; then host=test.pypi.org; fi
           uv publish --trusted-publishing always \
+            --preview-features pypi-attestations \
+            --attestations always \
             --check-url "https://$INDEX/simple/" \
             --publish-url "https://$host/legacy/"
 

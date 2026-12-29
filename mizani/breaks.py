@@ -151,7 +151,7 @@ class _breaks_log_sub:
         rng = log(limits, base)
         _min = int(np.floor(rng[0]))
         _max = int(np.ceil(rng[1]))
-        steps = [1]
+        steps: list[float] = [1]
 
         # Prevent overflow
         if float(base) ** _max > sys.maxsize:

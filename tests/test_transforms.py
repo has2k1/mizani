@@ -357,3 +357,38 @@ def test_pd_timedelta_trans():
 
     sdiff_num = t.diff_type_to_num(s.diff())
     assert all(isinstance(val, (float, int, np.number)) for val in sdiff_num)
+
+
+@pytest.mark.parametrize(
+    "dtype",
+    [
+        np.int8,
+        np.int16,
+        np.int32,
+        np.int64,
+        np.uint8,
+        np.uint16,
+        np.uint32,
+        np.uint64,
+    ],
+)
+@pytest.mark.parametrize("p", [0.0, 0.5, 1.0, 2.0, 1, 2])
+@pytest.mark.parametrize("offset", [1, 2])
+@pytest.mark.parametrize("method", ["transform", "inverse"])
+def test_modulus_trans_integer_extrema(dtype, p, offset, method):
+    info = np.iinfo(dtype)
+    if method == "inverse" and p == 0:
+        values = [-5, 0, 1, 5] if info.min < 0 else [0, 1, 5]
+    else:
+        values = (
+            [info.min, -1, 0, 1, info.max]
+            if info.min < 0
+            else [0, 1, info.max]
+        )
+    x = np.array(values, dtype=dtype)
+    fn = getattr(modulus_trans(p, offset=offset), method)
+    expected = fn(x.astype(float))
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        actual = fn(x)
+    assert np.isfinite(expected).all()
+    npt.assert_allclose(actual, expected)

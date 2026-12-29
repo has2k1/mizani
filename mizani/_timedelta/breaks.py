@@ -44,17 +44,6 @@ SECONDS: dict[TimeIntervalSIUnits, float] = {
     "weeks": 7 * 24 * 3600,
 }
 
-NANOSECONDS: dict[TimeIntervalSIUnits, float] = {
-    "ns": 1,
-    "us": 1e3,
-    "ms": 1e6,
-    "s": 1e9,
-    "min": 60e9,
-    "h": 3600e9,
-    "d": 24 * 3600e9,
-    "weeks": 7 * 24 * 3600e9,
-}
-
 MICROSECONDS: dict[TimeIntervalSIUnits, int] = {
     "us": 1,
     "ms": 1_000,
@@ -63,6 +52,11 @@ MICROSECONDS: dict[TimeIntervalSIUnits, int] = {
     "h": 1_000_000 * 60 * 60,
     "d": 1_000_000 * 60 * 60 * 24,
     "weeks": 1_000_000 * 60 * 60 * 24 * 7,
+}
+
+NANOSECONDS: dict[TimeIntervalSIUnits, int] = {
+    "ns": 1,
+    **{unit: us * 1_000 for unit, us in MICROSECONDS.items()},
 }
 
 
@@ -174,7 +168,8 @@ class Helper:
         Return the numeric value representation on a timedelta
         """
         if is_timedelta(td):
-            return td.value
+            # Convert to a Python integer before scaling to nanoseconds.
+            return int(td.asm8.view("i8")) * NANOSECONDS[td.unit]
         else:
             return td.total_seconds()
 
@@ -202,9 +197,16 @@ class Helper:
             pd = get_pandas()
             # The limits are pandas timedeltas, so pandas is imported
             assert pd is not None
-            return [
-                pd.Timedelta(int(x * self.factor), unit="ns") for x in values
-            ]
+            # Use the finest resolution that fits every break in int64.
+            largest = np.max(np.abs(values), initial=0)
+            for unit in ("ns", "us", "ms", "s"):
+                factor = self.factor / NANOSECONDS[unit]
+                if largest * factor < 2**63:
+                    return [
+                        pd.Timedelta(np.timedelta64(round(x * factor), unit))
+                        for x in values
+                    ]
+            raise OverflowError("Breaks exceed the pandas Timedelta range.")
 
         else:
             units = SI_LOOKUP_INV[self._units]
@@ -223,7 +225,7 @@ class Helper:
         determined with the object is initialised.
         """
         if is_timedelta(td):
-            res = td.value / NANOSECONDS[self._units]
+            res = self.value(td) / NANOSECONDS[self._units]
         else:
             res = td.total_seconds() / SECONDS[self._units]
 

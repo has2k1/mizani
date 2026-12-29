@@ -157,7 +157,7 @@ def match(
         if x not in lookup:
             lookup[x] = i
 
-    if incomparables:
+    if incomparables is not None:
         skip = set(incomparables)
         lst = [
             lookup.get(x, nomatch) if x not in skip else nomatch for x in v1
@@ -243,7 +243,7 @@ def same_log10_order_of_magnitude(x, delta=0.1):
     ----------
     x : array-like
          Values in base 10. Must be size 2 and
-        `rng[0] <= rng[1]`.
+         `rng[0] <= rng[1]`.
     delta : float
         Fuzz factor for approximation. It is multiplicative.
     """
@@ -459,7 +459,7 @@ def trim_breaks(breaks: Sequence[TC], limits: tuple[TC, TC]) -> Sequence[TC]:
     #      BbbbbbbB
     #
     #     L--------L
-    #     BbbbbbbbB
+    #      BbbbbbbbB
     #
     #     L--------L
     #      BbbbbbbbB

@@ -1,6 +1,7 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -69,6 +70,12 @@ def test_match():
 
     # Positions of the first match
     result = match(v1, v2 + v2)
+    assert result == v2
+
+    result = match(v1, v2, incomparables=np.array([1, 2]))
+    assert result == [5, -1, -1, 2, 1, 0]
+
+    result = match(v1, v2, incomparables=np.array([]))
     assert result == v2
 
     result = match(v1, v2, incomparables=[1, 2])

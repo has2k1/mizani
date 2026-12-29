@@ -49,6 +49,15 @@ ABS_TOL = 1e-10  # Absolute Tolerance
 
 DISCRETE_KINDS = "ObUS"
 CONTINUOUS_KINDS = "ifuc"
+_NUMERIC_TYPES: tuple[type, ...] = (
+    np.int32,
+    np.int64,
+    np.unsignedinteger,
+    np.float64,
+    int,
+    float,
+    bool,
+)
 
 
 @overload
@@ -334,20 +343,10 @@ def get_null_value(x: Any) -> NullType:
     from datetime import datetime
 
     x0 = next(iter(x))
-    numeric_types: Sequence[type] = (
-        np.int32,
-        np.int64,
-        np.unsignedinteger,
-        np.float64,
-        int,
-        float,
-        bool,
-    )
-
     dtype = getattr(x, "dtype", None)
     if isinstance(dtype, np.dtype) and dtype.kind == "O":
         return None
-    elif isinstance(x0, numeric_types):  # type: ignore
+    elif isinstance(x0, _NUMERIC_TYPES):
         return float("nan")
     # pandas types subclass cypthon types, so check
     # for them first

@@ -243,7 +243,7 @@ def same_log10_order_of_magnitude(x, delta=0.1):
     ----------
     x : array-like
          Values in base 10. Must be size 2 and
-         `rng[0] <= rng[1]`.
+        `rng[0] <= rng[1]`.
     delta : float
         Fuzz factor for approximation. It is multiplicative.
     """

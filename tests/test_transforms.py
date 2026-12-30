@@ -237,19 +237,50 @@ def test_probability_trans():
     with pytest.raises(ValueError):
         t = probability_trans("unknown_distribution")
 
-    # cdf of the normal is centered at 0 and
-    # The values either end of 0 are symmetric
-    x = [-3, -2, -1, 0, 1, 2, 3]
+    # The quantiles of the normal are centered at p = 0.5 and
+    # the values either end of it are symmetric
+    p = np.array([0.01, 0.1, 0.25, 0.5, 0.75, 0.9, 0.99])
     t = probability_trans("norm")
-    xt = t.transform(x)
-    x2 = t.inverse(xt)
-    assert xt[3] == 0.5
-    npt.assert_allclose(xt[:3], 1 - xt[-3:][::-1])
-    npt.assert_allclose(x, x2)
+    x = t.transform(p)
+    npt.assert_allclose(x[3], 0, atol=1e-12)
+    npt.assert_allclose(x[:3], -x[-3:][::-1])
+    npt.assert_allclose(t.inverse(x), p)
 
-    # Cover the paths these create as well
-    logit_trans()
-    probit_trans()
+    # Parameters of the distribution
+    t = probability_trans("norm", loc=2, scale=3)
+    npt.assert_allclose(t.transform(p), 2 + 3 * x)
+
+
+@pytest.mark.parametrize("name", ["logit", "probit"])
+def test_logit_probit_trans(name):
+    t = gettrans(name)
+    p = np.arange(1, 10) / 10
+    npt.assert_allclose(t.inverse(t.transform(p)), p)
+
+    major = t.breaks((0.1, 0.9))
+    minor = t.inverse(t.minor_breaks(t.transform(major)))
+    assert len(major) and len(minor)
+    assert all((major >= 0) & (major <= 1))
+    assert all((minor > 0) & (minor < 1))
+
+    # Limits outside the domain
+    major = t.breaks((-1, 2))
+    assert all((major >= 0) & (major <= 1))
+
+
+def test_logit_trans_is_log_odds():
+    p = np.array([0.1, 0.5, 0.9])
+    npt.assert_allclose(
+        logit_trans().transform(p), np.log(p / (1 - p)), atol=1e-12
+    )
+
+
+def test_probit_trans_is_normal_quantile():
+    npt.assert_allclose(
+        probit_trans().transform([0.025, 0.5, 0.975]),
+        [-1.959964, 0, 1.959964],
+        atol=1e-6,
+    )
 
 
 def test_datetime_trans():

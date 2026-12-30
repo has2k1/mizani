@@ -60,6 +60,14 @@ def test_label_comma():
     labels = label_comma()(x)
     assert labels == ["1,000", "2", "33,000", "400"]
 
+    x = [1234.56, 2, 33000.123]
+    expected = ["1,234.6", "2.0", "33,000.1"]
+    assert label_comma(accuracy=0.1)(x) == expected
+    assert label_comma(precision=1)(x) == expected
+
+    with pytest.raises(ValueError):
+        label_comma(accuracy=0.1, precision=1)
+
 
 def test_label_percent():
     label = label_percent()

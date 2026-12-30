@@ -481,18 +481,25 @@ class label_comma(label_currency):
     Parameters
     ----------
     precision : int
-        Number of digits after the decimal point.
+        Number of digits after the decimal point. The default is 0,
+        unless `accuracy` is given.
 
     Examples
     --------
     >>> from mizani.labels import label_comma
     >>> label_comma()([1000, 2, 33000, 400])
     ['1,000', '2', '33,000', '400']
+    >>> label_comma(accuracy=0.1)([1000, 2.25])
+    ['1,000.0', '2.2']
     """
 
     prefix: str = ""
-    precision: int = 0
     big_mark: str = ","
+
+    def __post_init__(self):
+        if self.precision is None and self.accuracy is None:
+            self.precision = 0
+        super().__post_init__()
 
 
 @dataclass

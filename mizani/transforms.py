@@ -489,8 +489,6 @@ class asn_trans(trans):
     Arc-sin square-root Transformation
     """
 
-    transform_is_linear: bool = True
-
     def transform(self, x: FloatArrayLike) -> NDArrayFloat:
         return 2 * np.arcsin(np.sqrt(x))
 
@@ -504,8 +502,6 @@ class atanh_trans(trans):
     """
     Arc-tangent Transformation
     """
-
-    transform_is_linear: bool = True
 
     def transform(self, x):
         return np.arctanh(x)

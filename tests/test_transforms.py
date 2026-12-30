@@ -93,6 +93,16 @@ def test_atanh_trans():
     _test_trans(atanh_trans, arr * 0.001)
 
 
+@pytest.mark.parametrize("trans", [asn_trans, atanh_trans])
+def test_minor_breaks_halfway_in_data_space(trans):
+    # Both transforms are non-linear, so the minor breaks have
+    # to be placed between the major breaks before transforming
+    t = trans()
+    major = t.transform(np.array([0, 0.25, 0.5, 0.75]))
+    minor = t.inverse(t.minor_breaks(major))
+    npt.assert_allclose(minor, [0.125, 0.375, 0.625])
+
+
 def test_boxcox_trans():
     _test_trans(boxcox_trans(0.5), arr * 10)
     _test_trans(boxcox_trans(1), arr)

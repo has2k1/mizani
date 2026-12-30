@@ -654,6 +654,8 @@ class probability_trans(trans):
     """
     Probability Transformation
 
+    Transforms probabilities to the quantiles of a distribution.
+
     Parameters
     ----------
     distribution : str
@@ -667,14 +669,15 @@ class probability_trans(trans):
 
     Notes
     -----
-    Make sure that the distribution is a good enough
-    approximation for the data. When this is not the case,
-    computations may run into errors. Absence of any errors
-    does not imply that the distribution fits the data.
+    The data should be probabilities, i.e. values between 0 and 1.
+    The transformation is the quantile function (inverse cdf) of
+    the distribution and the inverse is its cdf.
     """
 
     def __init__(self, distribution: str, *args, **kwargs):
         import scipy.stats as stats
+
+        super().__init__(domain=(0, 1))
 
         cdists = {k for k in dir(stats) if hasattr(getattr(stats, k), "cdf")}
         if distribution not in cdists:
@@ -685,10 +688,10 @@ class probability_trans(trans):
         self._kwargs = kwargs
 
     def transform(self, x: FloatArrayLike) -> NDArrayFloat:
-        return self._dist.cdf(x, *self._args, **self._kwargs)
+        return self._dist.ppf(x, *self._args, **self._kwargs)
 
     def inverse(self, x: FloatArrayLike) -> NDArrayFloat:
-        return self._dist.ppf(x, *self._args, **self._kwargs)
+        return self._dist.cdf(x, *self._args, **self._kwargs)
 
 
 class logit_trans(probability_trans):

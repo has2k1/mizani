@@ -129,12 +129,20 @@ def rescale_mid(
     __from: NDArrayFloat = np.array(
         (np.nanmin(x), np.nanmax(x)) if _from is None else _from
     )
+    # Avoid integer overflow in the range checks and midpoint arithmetic.
+    x = np.asarray(x)
+    if x.dtype.kind in "iu":
+        x = x.astype(float)
+    if __from.dtype.kind in "iu":
+        __from = __from.astype(float)
+    if any(isinstance(bound, np.integer) for bound in to):
+        to = (float(to[0]), float(to[1]))
 
     if zero_range(__from) or zero_range(to):  # type: ignore
         out = np.where(np.isnan(x), np.nan, np.mean(to))
     else:
         extent = 2 * np.max(np.abs(__from - mid))
-        out = (np.asarray(x) - mid) / extent * np.diff(to) + np.mean(to)
+        out = (x - mid) / extent * np.diff(to) + np.mean(to)
 
     return out
 

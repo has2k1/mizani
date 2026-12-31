@@ -300,6 +300,26 @@ def test_rescale_mid():
     npt.assert_array_equal(rescale_mid([1, np.nan, 1]), [0.5, np.nan, 0.5])
 
 
+@pytest.mark.parametrize(
+    ("x", "mid"),
+    [
+        (np.array([0, 100, 200], dtype=np.uint8), 100),
+        (np.array([-100, 0, 100], dtype=np.int8), 0),
+        (np.array([0, 2**63, 2**64 - 1], dtype=np.uint64), 2**63),
+    ],
+)
+def test_rescale_mid_integer_inputs(x, mid):
+    npt.assert_allclose(rescale_mid(x, mid=mid), [0, 0.5, 1])
+    npt.assert_allclose(
+        rescale_mid(x, mid=mid, _from=(x[0], x[-1])), [0, 0.5, 1]
+    )
+
+
+def test_rescale_mid_reversed_integer_output():
+    to = (np.uint8(200), np.uint8(0))
+    npt.assert_allclose(rescale_mid([0, 1, 2], mid=1, to=to), [200, 100, 0])
+
+
 def test_squish_infinite():
     a = [-np.inf, np.inf, -np.inf, np.inf]
     npt.assert_allclose(squish_infinite(a), [0, 1, 0, 1])

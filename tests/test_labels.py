@@ -331,6 +331,13 @@ def test_label_log():
         "$10^{-4}$",
     ]
 
+    assert label([1e-5, 1, 2, 10]) == [
+        "$10^{-5}$",
+        "$10^{0}$",
+        "$2 \\times 10^{0}$",
+        "$10^{1}$",
+    ]
+
     label = label_log(base=8, mathtex=True)
     assert label([1, 4, 64]) == ["$8^{0}$", "$8^{0.667}$", "$8^{2}$"]
 

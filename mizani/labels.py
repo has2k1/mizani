@@ -642,11 +642,8 @@ class label_log:
             """
             Mathtex for maplotlib
             """
-            if "e" not in s:
-                assert s == "1", f"Unexpected value {s = }, instead of '1'"
-                return f"${self.base}^{{0}}$"
-
-            mantissa, exp = s.split("e")
+            # remove_zeroes drops the exponent for labels such as 2e0.
+            mantissa, exp = s.split("e") if "e" in s else (s, "0")
             if mantissa == "1":
                 return f"${self.base}^{{{exp}}}$"
             return f"${mantissa} \\times {self.base}^{{{exp}}}$"

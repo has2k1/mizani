@@ -934,6 +934,9 @@ class breaks_symlog:
 
         l, h = _signed_log10(limits)
         exps = np.arange(l, h + 1, 1)
+        # Use floats when a power of ten would overflow the integer dtype.
+        if max(abs(l), abs(h)) > np.log10(np.iinfo(exps.dtype).max):
+            exps = exps.astype(float)
         return np.sign(exps) * (10 ** np.abs(exps))
 
 

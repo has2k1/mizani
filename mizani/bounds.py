@@ -368,6 +368,14 @@ def censor(
     return res
 
 
+def _as_python_int(value: Any) -> Any:
+    # Use unbounded integers for range arithmetic. np.timedelta64 is
+    # also an np.integer, but its units must be preserved.
+    if isinstance(value, np.integer) and value.dtype.kind in "iu":
+        return int(value)
+    return value
+
+
 def zero_range(x: tuple[Any, Any], tol: float = EPSILON * 100) -> bool:
     """
     Determine if range of vector is close to zero.
@@ -419,7 +427,7 @@ def zero_range(x: tuple[Any, Any], tol: float = EPSILON * 100) -> bool:
             )
         )
     else:
-        low, high = x
+        low, high = map(_as_python_int, x)
 
     if any(np.isnan((low, high))):
         return True
@@ -430,7 +438,7 @@ def zero_range(x: tuple[Any, Any], tol: float = EPSILON * 100) -> bool:
     if any(np.isinf((low, high))):
         return False
 
-    low_abs = np.abs(low)
+    low_abs = abs(low)
     if low_abs == 0:
         return False
 
@@ -551,16 +559,15 @@ def expand_range(
     >>> expand_range((5, 5))
     (4.5, 5.5)
     """
-    x = range
-    low, high = x
+    low, high = map(_as_python_int, range)
 
     # The expansion cases
-    if zero_range(x):
+    if zero_range((low, high)):
         new = low - zero_width / 2, low + zero_width / 2
     else:
-        dx = (high - low) * mul
+        dx = (high - low) * _as_python_int(mul)
         if add is not None:
-            dx += add
+            dx += _as_python_int(add)
         new = low - dx, high + dx
 
     return new

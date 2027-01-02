@@ -137,6 +137,36 @@ def test_censor_nullable_unsigned_series():
     assert x.iloc[-1] == 4
 
 
+@pytest.mark.parametrize(
+    "limits",
+    [
+        (np.int8(-100), np.int8(100)),
+        (np.int8(100), np.int8(120)),
+        (np.uint8(0), np.uint8(200)),
+        (np.uint8(200), np.uint8(0)),
+        (np.int64(-(2**63)), np.int64(-1)),
+        (np.uint64(0), np.uint64(2**64 - 1)),
+    ],
+)
+def test_integer_range_expansion(limits):
+    low, high = map(int, limits)
+    width = high - low
+    with np.errstate(over="raise"):
+        assert not zero_range(limits)
+        assert expand_range(limits, mul=1) == (low - width, high + width)
+        assert expand_range_distinct(limits, (0, 1, 1, 0)) == (
+            low - 1,
+            high + width,
+        )
+
+
+def test_integer_expansion_factors():
+    limits = (np.uint8(0), np.uint8(200))
+    with np.errstate(over="raise"):
+        assert expand_range(limits, mul=np.uint8(1)) == (-200, 400)
+        assert expand_range(limits, add=np.uint8(100)) == (-100, 300)
+
+
 def test_expand_range():
     assert expand_range((0, 1)) == (0, 1)
     assert expand_range((0, 1), mul=2) == (-2, 3)
